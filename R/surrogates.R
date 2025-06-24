@@ -323,6 +323,7 @@ teffects <- function(
     output
 }
 
+#' @export
 print.teffect <- function(x, ...) {
     cat(
         "\nCall:\n",
