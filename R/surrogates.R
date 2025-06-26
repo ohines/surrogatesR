@@ -84,8 +84,16 @@ fit_outcome_models <- function(
         weights_y <- rep(1, NROW(y))
     }
     if (is.null(Xt)) {
-        mod1 <- fit_outcome_model(y, Xy, family, weights_y * a)
-        mod0 <- fit_outcome_model(y, Xy, family, weights_y * (1 - a))
+        wt1 <- weights_y * a
+        if (sum(wt1) == 0) {
+            stop("No observations with treatment 1")
+        }
+        mod1 <- fit_outcome_model(y, Xy, family, wt1)
+        wt0 <- weights_y * (1 - a)
+        if (sum(wt0) == 0) {
+            stop("No observations with treatment 0")
+        }
+        mod0 <- fit_outcome_model(y, Xy, family, wt0)
     } else {
         if (is.null(weights_t)) {
             weights_t <- rep(1, NROW(y))
@@ -200,6 +208,14 @@ teffects <- function(
     ...
 ) {
     mf <- match.call(expand.dots = FALSE)
+
+    if (is.null(mf[["exposure.formula"]])) {
+        stop("exposure.formula must be specified")
+    }
+    if (is.null(mf[["outcome.formula"]])) {
+        stop("outcome.formula must be specified")
+    }
+
 
     # Use model.frame to extract required data in the parent frame
     frame_call <- list(quote(stats::model.frame))
