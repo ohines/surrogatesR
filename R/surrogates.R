@@ -77,44 +77,46 @@ fit_outcome_models <- function(
     if (!is.null(weights_y) && any(weights_y < 0)) {
         stop("negative weights not allowed")
     }
+    if (is.null(weights_y)) {
+        y_wt1 <- a
+        y_wt0 <- 1 - a
+    } else {
+        y_wt1 <- weights_y * a
+        y_wt0 <- weights_y * (1 - a)
+    }
+    if (sum(y_wt1) == 0) {
+        stop("No outcome observations with treatment 1")
+    }
+    if (sum(y_wt0) == 0) {
+        stop("No outcome observations with treatment 0")
+    }
+
+    if (is.null(Xt)) {
+        mod1 <- fit_outcome_model(y, Xy, family, y_wt1)
+        mod0 <- fit_outcome_model(y, Xy, family, y_wt0)
+        return(list(outcome1_model = mod1, outcome0_model = mod0))
+    }
+
+    # Xt is not NULL, so we fit two-stage models
     if (!is.null(weights_t) && any(weights_t < 0)) {
         stop("negative weights not allowed")
     }
-    if (is.null(weights_y)) {
-        weights_y <- rep(1, NROW(y))
-    }
-    if (is.null(Xt)) {
-        wt1 <- weights_y * a
-        if (sum(wt1) == 0) {
-            stop("No observations with treatment 1")
-        }
-        mod1 <- fit_outcome_model(y, Xy, family, wt1)
-        wt0 <- weights_y * (1 - a)
-        if (sum(wt0) == 0) {
-            stop("No observations with treatment 0")
-        }
-        mod0 <- fit_outcome_model(y, Xy, family, wt0)
+    if (is.null(weights_t)) {
+        t_wt1 <- a
+        t_wt0 <- 1 - a
     } else {
-        if (is.null(weights_t)) {
-            weights_t <- rep(1, NROW(y))
-        }
-        mod1 <- fit_outcome_model_two_stage(
-            y,
-            Xt,
-            Xy,
-            family,
-            weights_t * a,
-            weights_y * a
-        )
-        mod0 <- fit_outcome_model_two_stage(
-            y,
-            Xt,
-            Xy,
-            family,
-            weights_t * (1 - a),
-            weights_y * (1 - a)
-        )
+        t_wt1 <- weights_t * a
+        t_wt0 <- weights_t * (1 - a)
     }
+    if (sum(t_wt1) == 0) {
+        stop("No surrogate observations with treatment 1")
+    }
+    if (sum(t_wt0) == 0) {
+        stop("No surrogate observations with treatment 0")
+    }
+
+    mod1 <- fit_outcome_model_two_stage(y, Xt, Xy, family, t_wt1, y_wt1)
+    mod0 <- fit_outcome_model_two_stage(y, Xt, Xy, family, t_wt0, y_wt0)
     list(outcome1_model = mod1, outcome0_model = mod0)
 }
 
@@ -215,7 +217,6 @@ teffects <- function(
     if (is.null(mf[["outcome.formula"]])) {
         stop("outcome.formula must be specified")
     }
-
 
     # Use model.frame to extract required data in the parent frame
     frame_call <- list(quote(stats::model.frame))
