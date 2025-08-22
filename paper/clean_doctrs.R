@@ -150,21 +150,7 @@ df_joint_2091 <- demod |>
         suffix = follow_up_baseline_suffix
     ) |>
     left_join(
-        select(
-            cog_baseline,
-            -any_of(c(
-                drop_baseline_cols,
-                "wcst_method",
-                "wais_version",
-                "nart_piqest",
-                "nart_viqest",
-                "fas_adj_score",
-                "scoring_digitspan_scaled",
-                "scoring_vocabulary_scaled",
-                "lns_tscore",
-                "wcst_percent_concep_scaled"
-            ))
-        ),
+        select(cog_baseline, -any_of(drop_baseline_cols)),
         by = pkey
     ) |>
     full_join(
