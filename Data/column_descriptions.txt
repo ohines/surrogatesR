@@ -1,0 +1,973 @@
+column	description
+abstract1_panss	Assessing Similarities: How are an apple and a banana alike?
+abstract2_panss	Assessing Similarities: How are a table and a chair alike?
+abstract3_panss	Assessing Similarities: How are an arm and a leg alike?
+abstract4_panss	Assessing Similarities: How are air and water alike?
+aescode	Staff code number of person completing this form
+age_1st_hosp	Age at first psychiatric hospitalization (years)
+age_1st_sx	Age of onset of psychiatric symptoms (years)
+age_1st_txcontact	Age of first treatment for psychiatric symptoms
+ammqt_iq	Ammons Quick Test Full Scale IQ
+ampscz_entry_date	Date of Data Entry
+ampscz_missing	Please click if this form is missing all of its data
+ampscz_missing_spec	Please specify the reason for missing data on this form
+asian	Ethnicity: Asian
+assessment_complete	Complete?
+assessqdisorder	Difficult to assess due to formal thought disorder
+assessqother	Assessment Other
+assessqrapport	Under reported due to lack of rapport
+assessqsymptom	Symptoms possibly substance-induced
+assessquncooprative	Patient uncooperative
+b1_bprs	Total BPRS Score Phase 1 BL
+b1_panss	Phase 1 Baseline PANSS Total
+b1_pneg	Phase 1 Baseline PANSS Negative Scale Score
+b1_ppos	Phase 1 Baseline PANSS Positive Scale Score
+b1_ppsy	Phase 1 Baseline PANSS  Psychopathology Score
+b2_bprs	Total BPRS Score Phase 2 BL
+b3_bprs	Total BPRS Score Phase 3 BL
+bacs_digitseq_numcorrect	Brief Assessment of Cognition in Schizophrenia: Digit Sequencing Task (number of correct responses)
+bacs_sc_raw	Brief Assessment of Cognition in Schizophrenia: Symbol-Coding subtest* (# correct; raw score)
+bacs_sc_tscore	Brief Assessment of Cognition in Schizophrenia: Symbol-Coding subtest* (# correct; T-score)
+bacs_tower_numcorrect	Brief Assessment of Cognition in Schizophrenia: Tower of London Task (number of correct responses)
+bacs_vm_agt	BACS Verbal Memory (corrected T-score)
+bafinfo	Check if the Assessment was not done.
+base1	Flag Baseline Phase 1/1A Visit
+base1b	Flag Baseline Phase 1B Visit
+base2	Flag Baseline Phase 2 Visit
+base3	Flag Baseline Phase 3 Visit
+base4	Flag Follow-up Phase Baseline Visit
+base_agi	Study BL Agitation GerFII Score
+base_cog	Study BL Cog Dysfunct GerFIII Score
+base_dep	Baseline Dependence Level
+base_hos	Study BL Hostile Suspicious GerFIV Score
+base_psy	Study BL Psychotic Distortion GerFV Score
+baseoc	Flag Baseline OpenChoice Phase Visit
+batchnum	Batch number
+black	Black or African-American
+boc_bprs	Total BPRS Score OC Phase BL
+bpr_beh_sub	BPRS-C Behavior Sub-Scale
+bpr_delusion	BPRS-C delusions
+bpr_dep_sub	BPRS-C Depression Sub-Scale
+bpr_fantasy	BPRS-C peculiar fantasies
+bpr_inferior	BPRS-C feelings of inferiority
+bpr_man_sub	BPRS-C Mania Sub-Scale
+bpr_manip	BPRS-C manipulativeness
+bpr_sleepdif	BPRS-C sleep difficulties
+bpr_speechdv	BPRS-C speech deviance
+bpr_speechpr	BPRS-C speech or voice pressure
+bpr_stereo	BPRS-C stereotypy
+bpr_upspeech	BPRS-C underproductive speech
+bprs019	Poverty of Speech
+bprs01_id	bprs01_id
+bprs020	Inappropriate Affect
+bprs_18item_sum	BPRS 18-item Score
+bprs_af2	Alternative to ECDEU Factor II - Anergia
+bprs_af3	Alternative to ECDEU Factor III - Psychotic
+bprs_agi	BPRS Agitation GerFII
+bprs_anx_factor	BPRS Factor score: Anxiety and depression (Sum of items 2, 3 & 4)
+bprs_anxi	BPRS item 2 Anxiety
+bprs_bizb	BPRS item  21  Bizarre behavior
+bprs_blun	BPRS item  14  Blunted affect
+bprs_cog	BPRS Cog Dysfunct GerFIII
+bprs_conc	BPRS item  11  Conceptual disorganization
+bprs_dep	BPRS Withdrawn Depression GerFI
+bprs_depr	BPRS item 3 Depressive Mood
+bprs_diso	BPRS item  10  Disorientation
+bprs_distr	BPRS item  24  Distractibility
+bprs_elat	BPRS item  22  Elevated mood concern
+bprs_emot	BPRS item  18  Emotional withdrawal
+bprs_exci	BPRS item  12  Excitement
+bprs_f1	ECDEU Factor I - Anxiety-Depression
+bprs_f2	ECDEU Factor II - Anergia
+bprs_f3	ECDEU Factor III - Thought Disturbance
+bprs_f4	ECDEU Factor IV - Activation 
+bprs_f5	ECDEU Factor V - Hostile-Suspiciousness 
+bprs_factor_activation	Activation
+bprs_factor_neg_symp	Negative Symptoms
+bprs_factor_pos_symp	Positive Symptoms/Psychosis
+bprs_gran	BPRS item 8 Grandiosity
+bprs_guil	BPRS item 4 Guilt Feelings
+bprs_hall	BPRS item 9  Hallucinatory Behavior
+bprs_help	BPRS Helplessness - Hopelessness
+bprs_hos	BPRS Hostile Suspicious GerFIV
+bprs_host	BPRS item 5 Hostility
+bprs_host_factor	BPRS  Factor score: Hostility and suspiciousness (Sum of items 5, 6 & 17)
+bprs_mann	BPRS item  16  Mannerisms and posturing
+bprs_mohy	BPRS item  23  Motor hyperactivity
+bprs_motr	BPRS item  13  Motor retardation
+bprs_neg_mean	Mean of Blunted Affect, Emotional Withdrawal, and Motor Retardation
+bprs_notes1	Somatic Concern-Additional Comments 
+bprs_notes10	Hostility-Additional Comments
+bprs_notes11	Suspiciousness-Additional Comments
+bprs_notes12	Hallucinatory Behavior-Additional Comments
+bprs_notes13	Motor Retardation-Additional Comments
+bprs_notes14	Uncooperativeness-Additional Comments
+bprs_notes15	Unusual Thought Content-Additional Comments
+bprs_notes16	Blunted Affect-Additional Comments
+bprs_notes17	Excitement-Additional Comments
+bprs_notes18	Disorientation-Additional Comments
+bprs_notes2	Anxiety-Additional Comments
+bprs_notes3	Emotional Withdrawal-Additional Comments
+bprs_notes4	Conceptual Disorganization-Additional Comments
+bprs_notes5	Guilt Feelings-Additional Comments
+bprs_notes6	Tension-Additional Comments
+bprs_notes7	Mannerisms and Posturing-Additional Comments
+bprs_notes8	Grandiosity-Additional Comments
+bprs_notes9	Depressive Mood-Additional Comments
+bprs_pos_mean	Mean of Grandiosity, Suspiciousness, Hallucinations, Unusual Thought Content, Bizarre Behavior, Disorientation, Conceptual Disorganization, and Somatic Concern
+bprs_psy	BPRS Psychotic Distortion GerFV
+bprs_self	BPRS item  20  Self neglect
+bprs_somc	BPRS item 1 Somatic concern
+bprs_suic	BPRS item  19  Suicidality
+bprs_susp	BPRS item 6  Suspiciousness
+bprs_tens	BPRS item  15  Tension
+bprs_thought_factor	BPRS  Factor score: Thought disturbance (Sum of items 7, 9 & 11)
+bprs_total	BPRS Total score
+bprs_unco	BPRS item  17  Uncooperativeness
+bprs_unus	BPRS item 7  Unusual thought content
+bprs_withd_factor	BPRS  Factor score: Withdrawal and retardation (Sum of items 13, 14 & 18)
+bprs_x	BPRS Mean Total Score
+brprs_time	Assessment Timing:
+bvmtr_raw	Brief Visuospatial Memory Test  Revised* (3-trial total recall; raw score)
+bvmtr_tscore	Brief Visuospatial Memory Test  Revised* (3-trial total recall; T-score)
+c1_panss	Phase 1 CFB PANSS Total
+c1_pneg	Phase 1 CFB PANSS Negative Scale Score
+c1_ppos	Phase 1 CFB PANSS Positive Scale Score
+c1_ppsy	Phase 1 CFB PANSS Psychopathology Scale
+c_agi	Change from Study BL Agitation GerFII Score
+c_cog	Change from Study BL Cog Dysfunct GerFIII Score
+c_dep	Change from Baseline in Dependence Level
+c_hos	Change from Study BL Hostile Suspicious GerFIV Score
+c_psy	Change from Study BL Psychotic Distortion GerFV Score
+c_ts	Changed from Baseline ADAS Total Score
+ca243	What handedness do you consider yourself?
+catflu_raw	Category fluency: Animal naming (# animals named in 60 s; raw score)
+catflu_tscore	Category fluency: Animal naming (# animals named in 60 s; T-score)
+ccc2english	Does the subject speak English as a primary language?
+chpanss	Change From Baseline in PANSS score
+chrbprs_activation_subscale	BPRS: Activation subscale
+chrbprs_affect_subscale	BPRS: Affect subscale
+chrbprs_disorg_subscale	BPRS: Disorganization subscale
+chrbprs_pos_symp_subscale	BPRS: Positive symptoms subscale
+cog01_id	cog01_id
+cog_session	Number of CRT sessions attended
+collection_id	collection_id
+collection_title	collection_title
+combined_score	Combined Score
+comments	Comments about assessment
+comments_misc	Miscellaneous comments on study, interview, methodology relevant to this form data
+commonplace	Common objects and activities factor (items 18-19 scored 0-6)
+comp_assess	Please indicated when assessment completed
+comp_session	Number of Computer sessions attended
+completed	Checks if completed
+completer_status	Study completion status
+composite_panss	Positive and Negative Syndrome Scale COMPOSITE SCORE (P-N)
+conserv	has conservator?
+cpt_ip_raw	Continuous Performance Test  Identical Pairs (Mean d'across 2-, 3-, and 4-digit conditions; raw score)
+cpt_ip_tscore	Continuous Performance Test  Identical Pairs (Mean d across 2-, 3-, and 4-digit conditions T score)
+curlivg	Living status
+curreduccompleted	Current grade education level completed
+cut_gen	Cutpoints for Derived PANSS General Psyc
+cut_neg	Cutpoints for Derived PANSS Negative Scale
+cut_pans	Cutpoints for Derived PANSS Total Score
+cut_pos	Cutpoints for Derived PANSS Positive Scale
+cvlt_long_freerecall	California Verbal Learning Test: Long-term Free Recall
+cvlt_short_freerecall	California Verbal Learning Test: Short-term Free Recall
+cvlt_total_recall	California Verbal Learning Test: Total Recall
+das1ms	Marital status
+dataset_id	dataset_id
+day_cat	Method for calculating days since baseline
+days_baseline	Days since baseline
+days_visit1	Days from Visit 1
+daysrz	days since randomization
+dealcards	Deal a deck of playing cards
+dem_marital_father	What is the marital status of subject's biological father?
+dem_marital_mother	What is the marital status of subject's biological mother?
+demo_current_sex_different	Is the current sex different than the sex at birth?
+demo_learn_eng_age	If English is not your first language, age that you learned English
+demo_related_bpd	Are you related to someone who has bipolar or depressive disorder with psychotic features?
+demo_related_schizo	Are you related to someone who has Schizophrenia?
+demo_siblings	Do you have siblings?
+demo_spec_ed_dad	Special Education, father
+demo_spec_ed_mom	Special Education, mother
+demo_spec_ed_self	Special Education, self
+demod01_id	demod01_id
+demosam_012	Do you have any biological children?
+doa_futdt	Future date entered (Assessment)
+dode	Date of Data Entry
+dode_futdt	Future date entered (Data Entry)
+dsm_icd_code	Primary Psychiatric Diagnosis Diagnostic System
+dysth1	Dysthymic Dis/Features 1
+dysth10	Dysthymic Dis/Features 10
+dysth11	Dysthymic Dis/Features 11
+dysth12	Dysthymic Dis/Features 12
+dysth13	Dysthymic Dis/Features 13
+dysth2	Dysthymic Dis/Features 2
+dysth3	Dysthymic Dis/Features 3
+dysth4	Dysthymic Dis/Features 4
+dysth5	Dysthymic Dis/Features 5
+dysth6	Dysthymic Dis/Features 6
+dysth7	Dysthymic Dis/Features 7
+dysth8	Dysthymic Dis/Features 8
+dysth9	Dysthymic Dis/Features 9
+edutot	Total years of education
+entry_status	Entry status
+ethnicity	Ethnicity of participant
+factor_alogia	Alogia factor
+factor_anhedonia	Anhedonia factor
+factor_attention	Attention factor
+factor_bizarrebehav	Bizarre Behavior factor
+factor_bluntaffect	Blunt Affect factor
+factor_delusions	Delusions factor
+factor_hallucinations	Hallucinations factor
+factor_posformalthought	Positive Formal Thoughts factor
+fas_adj_score	Verbal fluency (FAS): Age- and education-adjusted score
+fas_n_responses	Verbal fluency (FAS): Total number of correct responses
+father_edu_cat	Father's highest educational level category completed
+father_edu_cat_orig	Original text: Father's highest educational level category completed
+father_edu_years	Father's years of education
+father_marital_orig	Original Study Text: Father's marital status
+fh07	7. Subject adopted
+fi_1	How often do you talk to a member of your family
+fi_2	How often do you spend time with a member of your family
+fi_3	How do you feel about the way things are in general between you and your family?
+fisb_f	Standardized Family Interaction Measure: Standardize OQOL_FC and FI_3 first, FISB_F=(OQOL_FC+FI_3)/2
+fisb_s	Standardized Social Interaction Measure: Standardize OQOL_SC and SB_5 first, FISB_S=(OQOL_SC+SB_5)/2.
+form_completed	Was the form completed?
+form_explain	Why was this form not completed?
+fseqno	Sequence Number
+fupdate	Date of final phase II visit
+ged	Did you receive a GED
+gor_tot	Gorham' Proverb Test total
+gps_g1	SOMATIC CONCERN: Physical complaints or beliefs about bodily illness or malfunctions. This may range from a vague sense of ill being to clear-cut delusions of catastrophic physical disease. Basis for rating: Thought content expressed in the interview.
+gps_g10	DISORIENTATION: Lack of awareness of ones relationship to the milieu, including persons, place and time, which may be due to confusion or withdrawal. Basis for rating: Responses to interview questions on orientation.
+gps_g11	POOR ATTENTION: Failure in focused alertness manifested by poor concentration, distractibility from internal and external stimuli, and difficulty in harnessing, sustaining or shifting focus to new stimuli. Basis for rating: Manifestations during the course of interview.
+gps_g12	LACK OF JUDGEMENT AND INSIGHT: Impaired awareness or understanding of ones own psychiatric condition and life situation. This is evidenced by failure to recognize past or present psychiatric illness or sumptoms, denial of need for psychiatric hospitalization or treatment, decisions characterized by poor anticipation or consequences, and unrealistic short-term and long-range planning. Basis for rating: Thought content expressed during the interview.
+gps_g13	DISTURBANCE OF VOLITION: Disturbance in the willful initiation, sustenance and control of ones thoughts, behavior, movements and speech. Basis for rating: Thought content and behavior manifested in the course of interview.
+gps_g14	POOR IMPULSE CONTROL: Disordered regulation and control of action on inner urges, resulting in sudden, unmodulated, arbitrary or misdirected discharge of tension and emotions without concern about consequences. Basis for rating: Behavior during the course of interview and reportted by primary care workers or family.
+gps_g15	PREOCCUPATION: Absorption with internally generated thoughts and feelings and with autistic experiences to the detriment of reality orientation and adaptive behavior. Basis for rating: Interpersonal behavior observed during the course of interview.
+gps_g16	ACTIVE SOCIAL AVOIDANCE: Deminished social involvement associated with unwarranted fear, hostility, or distrust. Basis for rating: Reports of social functioning primary care workers or family.
+gps_g2	ANXIETY: Subjective experience of nervousness, worry, apprehension or restlessness, ranging from excessive concern about the present or future to feelings of panic. Basis for rating: Verbal report during the course of interview and corresponding physical manifestations.
+gps_g3	GUILT FEELINGS: Sense of remorse or self-blame for real or imagined misdeeds in the past. Basis for rating: Verbal report of guilt feelings during the course of interview and the influence on attitudes and thoughts.
+gps_g4	TENSION: Overt physical manifestations of fear, anxiety, and agitation, such as stiffness, tremor, profuse sweating and restlessness. Basis for rating: Verbal report attesting to anxiety and thereupon the severity of physical manifestations of tension observed during the interview.
+gps_g5	MANNERISMS AND POSTURING: Unnatural movements or posture as characterized by an awkward, stilted, disorganized, or bizarre appearance. Basis for rating: Observation of physical manifestations during the course of interview as well as reports from primary care workers or family.
+gps_g6	DEPRESSION: Feelings of sadness, discouragement, helplessness and pessimism. Basis for rating: Verbal report of depressed mood during the course of interview and its observed influence on attitude and behavior.
+gps_g7	MOTOR RETARDATION: Reduction in motor activity as reflected in slowing or lessening or movements and speech, diminished responsiveness of stimuli, and reduced body tone. Basis for rating: Manifestations during the course of interview as well as reports by primary care workers as well as family.
+gps_g8	UNCOOPERATIVENESS: Active refusal to comply with the will of significant others, including the interviewer, hospital staff or family, which may be associated with distrust, defensiveness, stubbornness, negativism, rejection of authority, hostility, or belligerence. Basis for rating: 
+gps_g9	UNUSUAL THOUGHT CONTENT: Thinking characterized by strange, fantastic or bizarre ideas, ranging from those which are remote or atypical to those which are distorted, illogical and patently absurd. Basis for rating: Thought content expressed during the course of interview.
+groups	Group
+handed_sum	Total Score is Sum of (R * 1) + (L * -1)
+hinting_total	Hinting total score
+hispanic	Is subject of Hispanic, Latino, or Spanish origin?
+hold	Hold a toothbrush while cleaning teeth
+hospital_month	Have you been hospitalized in the past month?
+hvltr_raw	Hopkins Verbal Learning Test  Revised (Total # words recalled over 3 trials; raw score)
+hvltr_tscore	Hopkins Verbal Learning Test  Revised (Total # words recalled over 3 trials; T-score)
+hypmn1	Hypomanic Episode 1
+hypmn10	Hypomanic Episode 10
+hypmn11	Hypomanic Episode 11
+hypmn12	Hypomanic Episode 12
+hypmn13	Hypomanic Episode 13
+hypmn2	Hypomanic Episode 2
+hypmn3	Hypomanic Episode 3
+hypmn4	Hypomanic Episode 4
+hypmn5	Hypomanic Episode 5
+hypmn6	Hypomanic Episode 6
+hypmn7	Hypomanic Episode 7
+hypmn8	Hypomanic Episode 8
+hypmn9	Hypomanic Episode 9
+instrumental_role	Instrumental role factor (items 9-12 scored 0-6)
+interpersonal_relations	Interpersonal relations factor (items 1-8 scored 0-6)
+interview_age	Age in months at the time of the interview/test/sampling/imaging.
+interview_date	Date on which the interview/genetic test/sampling/imaging/biospecimen was completed. MM/DD/YYYY
+intrapsychic_foundations	Intrapsychic foundations factor (items 13-17, 20, 21 scored 0-6)
+intrt	Treatment Status Code
+last1	Flag Last Phase 1/1A Visit
+last2	Flag Last Phase 2 Visit
+last3	Flag Last Phase 3 Visit
+lastjob	months since last full time job
+lastoc	Flag Last Open Choice Phase Visit
+lns_raw	Letter-Number Span (# of correct trials; raw score)
+lns_tscore	Letter-Number Span (# of correct trials; T-score)
+longest	longest lasting job in months
+lqol_daily_activ	Lehman Quality of Life Interview: Daily activities
+lqol_family_relations	Lehman Quality of Life Interview: Family relations
+lqol_finance	Lehman Quality of Life Interview: Finances
+lqol_health	Lehman Quality of Life Interview: Health
+lqol_legalsafety	Lehman Quality of Life Interview: Legal and safety
+lqol_life_satisfaction	Lehman Quality of Life Interview: General life satisfaction
+lqol_living_sit	Lehman Quality of Life Interview: Living situation
+lqol_social_relations	Lehman Quality of Life Interview: Social relations
+lqol_work_school	Lehman Quality of Life Interview: Work/school
+m1negts	Marder 5-Factor Solution Negative Symptoms Total Score
+m1negtsx	Marder 5 Factor Score Negative Mean total score
+m2posts	Marder 5-Factor Solution Positive Symptoms Total Score
+m2postsx	Marder 5 Factor Score Positive Mean total score
+m3dists	Marder 5-Factor Solution Disorganized Thought Total Score
+m3distsx	Marder 5 Factor Score Cognitive Mean total score
+m4excts	Marder 5-Factor Solution Uncontrolled Hostility/Excitment Total Score
+m4exctsx	Marder 5 Factor Score Hostility Mean total score
+m5depts	Marder 5-Factor Solution Anxiety/Depression Total Score
+m5deptsx	Marder 5 Factor Score Emotion Mean total score
+maj_change	Have there been any major changes since we last spoke?
+manic1	Manic Episode 1
+manic10	Manic Episode 10
+manic11	Manic Episode 11
+manic12	Manic Episode 12
+manic13	Manic Episode 13
+manic2	Manic Episode 2
+manic3	Manic Episode 3
+manic4	Manic Episode 4
+manic5	Manic Episode 5
+manic6	Manic Episode 6
+manic7	Manic Episode 7
+manic8	Manic Episode 8
+manic9	Manic Episode 9
+marital_status	Marital status of adult subject
+mccb_attnvig_tscore	MATRICS Attention/Vigilance domain (T-Score)
+mccb_overall_tscore	MATRICS Overall Composite (T-Score)
+mccb_reasprob_tscore	MATRICS Reasoning and Problem Solving domain (T-Score)
+mccb_soccog_tscore	MATRICS Social Cognition domain (T-Score)
+mccb_speed_tscore	MATRICS Speed of Processing domain (T-Score)
+mccb_verblearn_tscore	MATRICS Verbal Learning domain (T-Score)
+mccb_vislearn_tscore	MATRICS Visual Learning domain (T-Score)
+mccb_workmem_tscore	MATRICS Working Memory domain (T-Score)
+mde1	Major Depressive Episode 1
+mde10	Major Depressive Episode 10
+mde11	Major Depressive Episode 11
+mde12	Major Depressive Episode 12
+mde13	Major Depressive Episode 13
+mde2	Major Depressive Episode 2
+mde3	Major Depressive Episode 3
+mde4	Major Depressive Episode 4
+mde5	Major Depressive Episode 5
+mde6	Major Depressive Episode 6
+mde7	Major Depressive Episode 7
+mde8	Major Depressive Episode 8
+mde9	Major Depressive Episode 9
+medchange	Have you had any changes to your medication (dosage, type) in the past month?
+ml30pns	Less Than 30 Pct Missing for All Panss
+ml30pnsg	Less 30 Pct Missing For Gen Psych Scale
+ml30pnsn	Less Than 30 Pct Missing For Neg Scale
+ml30pnsp	Less Than 30 Pct Missing For Pos Scale
+monthsbl	Actual number of months from Baseline
+mother_edu_cat	Mother's highest educational level category completed
+mother_edu_cat_orig	Original text: Mother's highest educational level category completed
+mother_edu_years	Mother's years of education
+mother_marital_orig	Original Study Text: Mother's marital status
+msceit_memo_raw	Mayer-Salovey-Caruso Emotional Intelligence Test: Managing Emotions subtest (raw score)
+msceit_memo_tscore	Mayer-Salovey-Caruso Emotional Intelligence Test: Managing Emotions subtest (T score)
+mset_attempted	Modified six elements task: Number of tasks attempted
+mset_rules	Modified six elements task: Number of rules broken
+mset_total	Modified six elements task: Total score: no. of tasks attempted minus no. of rule breaks
+nab_mazes_raw	Neuropsychological Assessment Battery: Mazes subtest* (Total; raw score)
+nab_mazes_tscore	Neuropsychological Assessment Battery: Mazes subtest* (Total; T-score)
+name_study	Name of initial study
+nart_fsiqest	National Adult Reading Test : Predicted full-scale IQ
+nart_piqest	National Adult Reading Test : Predicted performance IQ
+nart_viqest	National Adult Reading Test : Predicted verbal IQ
+native	American Indian or Alaska Native
+neg_n1	BLUNTED AFFECT: Diminished emotional responsiveness as characterized by a reduction in facial expression, modulation of feelings and communicative gestures. Basis for rating: Observation of physical manifestations of affective tone and emotional responsiveness during the course of the interview.
+neg_n2	EMOTIONAL WITHDRAWAL: Lack of interest in, involvement with, and affective commitment to lifes events. Basis for rating: Reports of functioning from primary care workers or family and observation of interpersonal behavior during the course of the interview.
+neg_n3	POOR RAPPORT: Lack of interpersonal empathy, openness in conversation and sense of closeness, interest or involvement with the interviewer. This is evidenced by interpersonal distancing and reduced verbal and nonverbal communication. Basis for rating: Interpersonal behavior during the course of the interview.
+neg_n4	PASSIVE/APATHETIC SOCIAL WITHDRAWAL: Diminished interest and initiative in social interactions due to passivity, apathy, anergy or avolition. This leads to reduced interpersonal involvements and neglect of activities of daily living. Basis for rating: Reports on social behavior from primary care workers or family.
+neg_n5	DIFFICULTY IN ABSTRACT THINKING: Impairment in the use of the abstract-symbolic mode of thinking, as evidenced by difficulty in classification, forming generalizations and proceeding beyond concrete or egocentric thinking in problem-solving tasks. Basis for rating: Responses to questions on similarities and proverb interpretation, and use of concrete vs. abstract mode during the course of the interview.
+neg_n6	LACK OF SPONTANEITY AND FLOW OF CONVERSATION: Reduction in the normal flow of communication associated with apathy, avolition, defensiveness or cognitive deficit. This is manifested by diminished fluidity and productivity of the verbal interactional process. Basis for rating: Cognitive-verbal processes observed during the course of interview.
+neg_n7	STEREOTYPED THINKING: Decreased fluidity, spontaneity and flexibility of thinking, as evidenced in rigid, repetitious or barren thought content. Basis for rating: Cognitive: verbal processes observed during the interview.
+norms_mccb	Norms used for tests included in the MCCB
+notes	Any additional notes
+np_fact_bring_today	Did the participant remember to bring them today?
+np_fact_hear_or_glasses	Does the participant wear a hearing aid or eyeglasses?
+np_reason_not_continu	Reason for not continuing
+num_grp_sess_6_mth	Number of group sessions in the past 6 months
+num_indiv_sess_6_mth	Number of individual therapy sessions in the past 6 months
+num_jobs	How many full time jobs have you had that lasted one year or more?
+num_psych_hosp_6_mth	Number of psychiatric hospitalizations in the past 6 months
+num_sessions	Number of sessions completed
+oqol_fc	Mean of Family Interactions (FL_1, FL_2)
+oqol_sc	Mean of Social Behaviors (SB_1-SB_4)
+other_dx1	Additional psychiatric diagnosis
+other_dx2	Additional psychiatric diagnosis 2
+other_reason_nc	Other reason form was not completed
+otherrace	specify other race
+pacific	Ethnicity: Pacific
+pan_afflabil	Supplementary Items: Affective Lability
+pan_anger	Supplementary Items: Anger
+pan_delaygrat	Supplementary Items: Difficulty in Delaying Gratification
+pan_dis_hos	Are you ready yet for discharge from the hospital?
+pan_dis_pro	Do you think you'll be taking medicine for your problems after discharge?
+pan_disorient_2	Can you tell me what day of the week it is? 
+pan_hospital_staff	Can you tell me who else is on the staff and what they do?
+pan_president	Do you know who is currently the president (prime minister, etc.)? 
+pan_ward	What ward are you on?
+panegtsx	Traditional 3-Syndrome Model Negative Items Mean Score
+panngtsx	Traditional 3-Syndrome Model General Items Mean Score
+panpstsx	Traditional 3-Syndrome Model Positive Items Mean Score
+panss01_id	panss01_id
+panss2_dis	Conceptual Disorganization
+panss_1	G2.Have you been feeling worried or nervous in the past week?
+panss_10	P1.G9.Have things been going well for you?
+panss_100	P3.Why do you have these experiences?
+panss_101	P3.Are these normal experiences?
+panss_102	P3.Do ordinary things sometimes look strange or distorted to you?
+panss_103	P3.Do you sometimes have visions or see things that others cant see?
+panss_104	P3.If Yes: For example?
+panss_105	P3.Do these visions seem very real or life-like?
+panss_106	P3.How often do you have these experiences?
+panss_107	P3.Do you sometimes smell things that are unusual or that others dont smell?
+panss_108	P3.If Yes: Please explain.
+panss_109	P3.Do you get any strange or unusual sensations from inside your body?
+panss_11	P1.G9.Has anything been bothering you lately?
+panss_110	P3.If Yes: Tell me about this.
+panss_111	G1.How have you been feeling in terms of your health?
+panss_112	G1.IF OTHER THAN GOOD: What has been troubling you?
+panss_113	G1.IF GOOD: Do you consider yourself to be in top health?
+panss_114	G1.If No: What has been troubling you?
+panss_115	G1.Do you have any medical illness or disease?
+panss_116	G1.Has any part of your body been troubling you?
+panss_117	G1.If No: How is your head?
+panss_118	G1.If No: Your heart?
+panss_119	G1:If No: Stomach?
+panss_12	P1.G9.Can you tell me something about your thoughts on life and its purpose?
+panss_120	G1:If No: The rest of your body?
+panss_121	G1.If Yes: Could you explain?
+panss_122	G1.Has your head or body changed in shape or size?
+panss_123	G1.If Yes: Please explain.
+panss_124	G1.What is causing these changes?
+panss_125	G6.How has your mood been in the past week: mostly good, mostly bad?
+panss_126	G6.IF MOSTLY GOOD: Have there been times in the past week that you were feeling sad or unhappy? (If Yes, next question)
+panss_127	G6.IF MOSTLY BAD: Is there something in particular that is making you sad?
+panss_128	G6.How often do you feel sad?
+panss_129	G6.Just how sad have you been feeling?
+panss_13	P1.G9.Do you follow a particular philosophy?
+panss_130	G6.Have you been feeling helpless?
+panss_131	G6.How has your self esteem been over the last week?
+panss_132	G6.If Yes: How helpless have you felt?
+panss_132a	G6.Has it been difficult to make everyday decisions?
+panss_133	G6.Have you been crying lately?
+panss_134	G6.Has your mood in any way affected your sleep?
+panss_135	G6.Has it affected your appetite?
+panss_136	G6.Do you participate less in activities on account of your mood?
+panss_137	G6.Have you had any thoughts of harming yourself?
+panss_138	G6.If Yes: Any thoughts about ending your life?
+panss_139	G6.If Yes: Have you attempted suicide?
+panss_14	P1.G9.Some people tell me they believe in the Devil; what do you think?
+panss_140	G3.P5.If you were to compare yourself to the average person, how would you come out: a little better, maybe a little worse, or about the same?
+panss_141	G3.P5.IF WORSE: Worse in what ways?
+panss_142	G3.P5.Just how do you feel about yourself?
+panss_143	G3.P5.IF BETTER: Better in what ways?
+panss_144	G3.P5.IF ABOUT THE SAME: Are you special in some ways?
+panss_145	G3.P5.If Yes: In what ways?
+panss_146	G3.P5.Would you consider yourself gifted?
+panss_147	G3.P5.Do you have talents or abilities that most people dont have?
+panss_148	G3.P5.If Yes: Please explain.
+panss_149	G3.P5.Do you have any special powers?
+panss_15	P1.G9.Can you read other peoples minds?
+panss_150	G3.P5.If Yes: What are these?
+panss_151	G3.P5.Where do these powers come from?
+panss_152	G3.P5.Do you have extrasensory perception (ESP), or can you read other peoples minds?
+panss_153	G3.P5.Are you very wealthy?
+panss_154	G3.P5.If Yes: Explain please.
+panss_155	G3.P5.Can you be considered to be very bright?
+panss_156	G3.P5.If Yes: Why would you say so?
+panss_157	G3.P5.Would you describe yourself as famous?
+panss_158	G3.P5.Would some people recognize you from TV, radio, or the newspaper?
+panss_159	G3.P5.If Yes: Can you tell me about it?
+panss_16	P1.G9.(If Yes): How does that work?
+panss_160	G3.P5.Are you a religious person?
+panss_161	G3.P5.If Yes: Are you close to God?
+panss_162	G3.P5.If Yes: Did God assign you some special role or purpose?
+panss_163	G3.P5.Can you be one of Gods messengers or angels?
+panss_164	G3.P5.If Yes: What special powers do you have as Gods messenger (angel)?
+panss_165	G3.P5.Do you perhaps consider yourself to be God?
+panss_166	G3.P5.Do you have some special mission in life?
+panss_167	G3.P5.If Yes: What is your mission?
+panss_168	G3.P5.Who assigned you to that mission?
+panss_169	G3.P5.Did you ever do something wrong something you feel bad or guilty about?
+panss_17	P1.G9.Can others read your mind?
+panss_170	G3.P5.If Yes: Just how much does that bother you now?
+panss_171	G3.P5.Do you feel that you deserve punishment for that?
+panss_172	G3.P5.If Yes: What kind of punishment would you deserve?
+panss_173	G3.P5.Have you at times thought of punishing yourself?
+panss_174	G3.P5.If Yes: Have you ever acted on those thoughts of punishing yourself?
+panss_175	G10.Can you tell me what is todays date (i.e., the day, month, and year)?
+panss_176	G10.Can you tell me what time it is right now? AM or PM?
+panss_177	G10.And what season are we in?
+panss_178	G10.What is the name of the place that you are in now?
+panss_179	G10.What is the address of where you now stay?
+panss_18	P1.G9.(If Yes): How can they do that?
+panss_180	G10.If someone had to reach you by phone, what number would that person call?
+panss_181	G10.What is the name of the doctor who is treating you?
+panss_182	G10.Do you know who is now the President?
+panss_183	G10.Who is our Governor?
+panss_184	G10.Who is the Mayor of this city (town, etc.)?
+panss_185	G10.Series 7 (starting at 100, backwards by 7s)
+panss_186	G10.IF INCORRECT: Series 3 (starting at 100)
+panss_187	N5.Im going to now say a pair of words...How are they alike---what do they have in common?(CHOOSES ONE OF: 1.How are a ball and an orange alike?, 2.Apple and banana?, 3.Pencil and pen?, 4.Nickel and dime?)
+panss_188	N5.Section 1 Similarities Used
+panss_189	N5.Im going to now say a pair of words...How are they alike---what do they have in common?(CHOOSES ONE OF: 5.Table and chair?, 6.Tiger and elephant?, 7.Hat and shirt?, 8.Bus and train?)
+panss_19	P1.G9.Is there any reason that someone would want to read your mind?
+panss_190	N5. Section 2 Similarities Used
+panss_191	N5.Im going to now say a pair of words...How are they alike---what do they have in common?(CHOOSES ONE OF: 9.Arm and leg?, 10.Rose and tulip?, 11.Uncle and cousin?, 12.The sun and the moon?)
+panss_192	N5. Section 3 Similarities Used
+panss_193	N5.Im going to now say a pair of words...How are they alike---what do they have in common??(CHOOSES ONE OF:13.Painting and poem?, 14.Hilltop and valley?, 15.Air and water?, 16.Peace and prosperity?)
+panss_194	N5. Section 4 Similarities Used
+panss_195	Notes on Similarities Section
+panss_196	N5.Youve probably heard the expression.What does that really mean?(CHOOSES ONE OF: 1. Plain as the nose on your face, 2. Carrying a chip on your shoulder, 3. Two heads are better than one, 4. Too many cooks spoil the broth)
+panss_197	N5. Section 1 Expression Used
+panss_198	N5.Theres a very old saying (CHOOSES ONE OF: 5. Dont judge a book by its cover, 6. One mans food is another mans poison, 7. All that glitters is not gold, 8. Dont cross the bridge until you come to it)
+panss_199	N5. Section 2 Expression Used
+panss_2	G2.(If No): Would you say that youre usually calm and relaxed?
+panss_20	P1.G9.Who controls your thoughts?
+panss_200	N5.Select two other proverbs from the list below.(CHOOSES ONE OF: 9. Whats good for the goose is good for the gander 10. The grass is always looks greener on the other side 11. Dont keep all your eggs in one basket 12. One swallow does not make a summer)
+panss_201	N5. Section 3 Proverbs Used
+panss_202	N5.(Select two other proverbs from the list below.)(CHOOSES ONE OF: 13. A stitch in time saves nine, 14. A rolling stone gathers no moss, 15. The acorn never falls far from the tree, 16. People who live in glass houses should not throw stones at others)
+panss_203	N5. Section 4 Proverbs Used
+panss_204	Notes on Proverb Section
+panss_205	G12.How long have you been coming to the program (hospital, clinic)?
+panss_206	G12.Why did you come to the program (hospital, clinic)?
+panss_207	G12.Did you need to be in a program (hospital, clinic)?
+panss_208	G12.If No: Did you have a problem that needed treatment?
+panss_209	G12.If Yes: Would you say that you had a psychiatric or mental problem?
+panss_21	P6.N4.G16.G14.How do you spend your time these days?
+panss_210	G12.If Yes: Why? would you say that you had a psychiatric or mental problem?
+panss_211	G12.If Yes: Can you tell me about it and what it consists of?
+panss_212	G12.In your own opinion, do you need to be taking medicine?
+panss_213	G12.If No: Why then are you taking medicines?
+panss_214	G12.If Yes: Why? Does the medicine help you in any way?
+panss_215	G12.Do you at this time have any psychiatric or mental problems?
+panss_216	G12.If No: For what reason are you still coming to the program (hospital, clinic)?
+panss_217	G12.If Yes: Please explain.
+panss_218	G12.Just how serious are these problems?
+panss_219	G12.What are your future plans?
+panss_22	P6.N4.G16.G14.Are there any activities you enjoy?
+panss_220	G12.What about your longer-range goals?
+panss_23	P6.N4.G16.G14.If No: Why not?
+panss_24	P6.N4.G16.G14.If Yes: What activities?
+panss_25	P6.N4.G16.G14.Have you had any problems with your appetite?
+panss_26	P6.N4.G16.G14.Have you any problems with your sex drive?
+panss_27	P6.N4.G16.G14.How much pleasure do you get from each activity?
+panss_28	P6.N4.G16.G14.Has your enjoyment of each activity decreased in the last week?
+panss_29	P6.N4.G16.G14.If Yes: How much has your enjoyed decreased for each activity?
+panss_3	G2.(If Yes): Whats been making you feel nervous (worried, uncalm, unrelaxed)?
+panss_30	P6.N4.G16.G14.Would you say that virtually no activities give you pleasure?
+panss_31	P6.N4.G16.G14.How many hours of sleep do you usually get per night (in general not necessarily in past week)?
+panss_32	P6.N4.G16.G14.Has that changed over the last week?
+panss_33	P6.N4.G16.G14.If Yes: How so?
+panss_34	P6.N4.G16.G14.Have you been sleeping less?
+panss_35	P6.N4.G16.G14.On average, how many hours per night have you slept?
+panss_36	P6.N4.G16.G14.Any problems falling asleep or waking up too early?
+panss_37	P6.N4.G16.G14.Do you prefer to be alone?
+panss_38	P6.N4.G16.G14.Do you join in activities with others?
+panss_39	P6.N4.G16.G14.If No: Why not?
+panss_3_comp	3 Factor Scoring for PANSS: Composite Raw Total
+panss_3fgen	PANSS 3 factors general
+panss_3fneg	PANSS 3 factors negative
+panss_3fpos	PANSS 3 factor positive
+panss_4	G2.Just how nervous (worried, etc.) have you been feeling?
+panss_40	P6.N4.G16.G14. Are you afraid of people, or do you dislike them?
+panss_41	P6.N4.G16.G14.If Yes: Can you explain?
+panss_42	P6.N4.G16.G14.If Yes: Tell me about it.
+panss_43	P6.N4.G16.G14.Do you have many friends?
+panss_44	P6.N4.G16.G14.If No: Just a few?
+panss_45	P6.N4.G16.G14.If No: Any?
+panss_46	P6.N4.G16.G14.If No: Why?
+panss_47	P6.N4.G16.G14.If Yes: Why just a few friends?
+panss_48	P6.N4.G16.G14.If Yes: Close friends?
+panss_49	P6.N4.G16.G14.If No: Why not?
+panss_5	G2.Have you been shaking at times, or has your heart been racing?
+panss_50	P6.N4.G16.G14.Do you feel that you can trust most people?
+panss_51	P6.N4.G16.G14.If No: Why not?
+panss_52	P6.N4.G16.G14.Are there some people in particular that you dont trust?
+panss_53	P6.N4.G16.G14.If Yes: Can you tell me who they are?
+panss_54	P6.N4.G16.G14.Why dont you trust people (or name specific person/people)?
+panss_55	P6.N4.G16.G14.If Dont know or Dont want to say: Do you have a good reason not to trust?
+panss_56	P6.N4.G16.G14.Is there something that ... did to you?
+panss_57	P6.N4.G16.G14.Perhaps might do to you now?
+panss_58	P6.N4.G16.G14.If Yes: Can you explain to me?
+panss_59	P6.N4.G16.G14.Do you get along well with others?
+panss_5_dis	5 Factor Scoring for PANSS: Disorganization Raw Total
+panss_6	G2.Do you get into a state of panic?
+panss_60	P6.N4.G16.G14.If No: Whats the problem?
+panss_61	P6.N4.G16.G14.Do you have a quick temper?
+panss_62	P6.N4.G16.G14.Do you get into fights?
+panss_63	P6.N4.G16.G14.If Yes: How do these fights start?
+panss_64	P6.N4.G16.G14.Tell me about these fights.
+panss_65	P6.N4.G16.G14.How often does this happen?
+panss_66	P6.N4.G16.G14.Do you sometimes lose control of yourself?
+panss_67	P6.N4.G16.G14.Do you like most people?
+panss_68	P6.N4.G16.G14.If No: Why not?
+panss_69	P6.N4.G16.G14.Are there perhaps some people who dont like you?
+panss_7	G2.(If Yes): How many times this past week? If response is vague at least 3 times?
+panss_70	P6.N4.G16.G14.If Yes: For what reason?
+panss_71	P6.N4.G16.G14.Do others talk about you behind your back?
+panss_72	P6.N4.G16.G14.If Yes: What do they say about you?
+panss_73	P6.N4.G16.G14.Why?
+panss_74	P6.N4.G16.G14.Does anyone ever spy on you or plot against you?
+panss_75	P6.N4.G16.G14.Do you sometimes feel in danger?
+panss_76	P6.N4.G16.G14.If Yes: Would you say that your life is in danger?
+panss_77	P6.N4.G16.G14.Is someone thinking of harming you or even perhaps thinking of killing you?
+panss_78	P6.N4.G16.G14.Have you gone to the police for help?
+panss_79	P6.N4.G16.G14.Do you sometimes take matters into your own hands or take action on those who might harm you?
+panss_8	G2.Has your sleep, eating, or participation in activities been affected?
+panss_80	P6.N4.G16.G14.If Yes: What have you done?
+panss_81	P3.Do you once in a while have strange or unusual experiences?
+panss_82	P3.Sometimes people tell me that they can hear noises or voices inside their head that others cant hear. What about you?
+panss_83	P3.If No: Do you sometimes receive personal communications from the radio or TV?
+panss_84	P3.If No: From God or the Devil?
+panss_85	P3.If Yes: What do you hear?
+panss_86	P3.Are these as clear and loud as my voice?
+panss_87	P3.How often do you hear these voices (noises, messages, etc.)?
+panss_88	P3.Do these voices comment on what youre doing? Do they address you directly?
+panss_89	P3.Does this happen at a particular time of day or all the time?
+panss_9	G2.For participation: How many times has anxiety disrupted your participation in activities this past week?
+panss_90	P3.IF HEARING VOICES: Can you recognize whose voices these are?
+panss_91	P3.What do the voices say?
+panss_92	P3.Are the voices good or bad?
+panss_93	P3.Pleasant or unpleasant?
+panss_94	P3.Do the voices interrupt your thinking or your activities?
+panss_95	P3.Do they sometimes give you orders or instructions?
+panss_96	P3.If Yes: For example?
+panss_97	P3.Do you usually obey these instructions?
+panss_98	P3.What do you make of these voices (or noises)
+panss_99	P3. Where do they really come from?
+panss_c	Change In PANSS (component of efficacy failure) in 2 ways: 1) For participants with PANSS score > 40 at baselineand 25% or more increase in PANSS score post-baseline 2) For participants with PANSS score <= 40 at baseline  and 10 point increase in PAN
+panss_cluster_act	Cluster Scoring for PANSS: Activation Raw Total
+panss_cluster_ang	Cluster Scoring for PANSS: Anergia Raw Total
+panss_cluster_dep	Cluster Scoring for PANSS: Depression Raw Total
+panss_cluster_par	Cluster Scoring for PANSS: Paranoid/Belligerence Raw Total
+panss_cluster_tht	Cluster Scoring for PANSS: Thought Disturbance Raw Total
+panss_complete	Completed the PANSS form?
+panss_experimental	PANSS Negative Symptoms: Experiential Deficit Dimension (Emotional Withdrawal, Passive Apathetic Social Withdrawal, and Active Social Avoidance)
+panss_expressive	PANSS Negative Symptoms: Expressive Deficit Dimension (Blunted Affect, Poor Rapport, Lack of Spontaneity, Motor Retardation)
+panss_five_cognitive	PANSS 5 Factor Score Cognitive
+panss_five_emotion	PANSS 5 Factor Score Emotion
+panss_five_hostility	PANSS 5 Factor Score Hostility
+panss_five_negative	PANSS 5 Factor Score Negative
+panss_five_positive	PANSS 5 Factor Score Positive
+panss_general	PANSS General score
+panss_inaff	Inappropriate Affect
+panss_negative	PANSS Negative score
+panss_nepal01	Have you ever had periods where you heard voices of someone or people whom others could not see or hear?
+panss_nepal02	Have you ever felt that someone was trying to hurt you or follow you but others kept telling you that no one was there or no one was trying to hurt you?
+panss_nepal03	Have you ever had periods where you behaved in a way that did not make sense to others or scared others, for example, not eating or dressing appropriately, wandering around for no reason, jumping in the bush, or threatening others even though you did not have a quarrel with them?
+panss_nepal04	In the specified time, did you (or your relative) feel implausible things were happening to you, such as having some kind of physical illness or that your organs were decaying (no issue during medical checks), or feeling that you had insects or electricity crawling inside of you?
+panss_nepal05	In the specified time, did you (or your relative) speak about things and ideas that other people did not understand?
+panss_nepal06	In the specified time, did you (or your relative) hear voices that other people did not hear or voices telling you to do things even when other people were not around or did you see things that other people said they could not see?
+panss_nepal07	In the specified time, have you (or your relative) felt happy and energetic for no reason?
+panss_nepal08	In the specified time, have you (or your relative) been acting as if you have special powers/abilities, or are a great person in society?
+panss_nepal09	In the specified time, have you (or your relative) felt that people wanted to hurt you (by poisoning food or water), people were talking about you, broadcasts on the radio or TV were about you, that others were trying to control you, but other people do not believe you?
+panss_nepal10	In the specified time, have you (or your relative) felt angry often, had thoughts of wanting to hurt people, or threatened other people with violence?
+panss_nepal11	In the specified time, have you (or your relative) heard from other people that you look distant, unengaged?
+panss_nepal12	In the specified time, have you (or your relative) felt like you didn?t feel the same way as people around you (e.g. you were not happy at times when they were happy, or you were not sad at times when they were sad?
+panss_nepal13	In the specified time, have you (or your relative) found it difficult to make friends and maintain old friendships, OR do you find it difficult to make small talk with people?
+panss_nepal14	In the specified time, have you (or your relative) had a lack of interest in doing things with other people?
+panss_nepal15	In the specified time, have you (or your relative) had difficulty understanding familiar sayings, or learning new ideas?
+panss_nepal16	In the specified time, have you (or your relative) been speaking rarely or responded with only yes, no, I do not know to questions?
+panss_nepal17	In the specified time, have you (or your relative) been thinking and talking about the same thing over and over?
+panss_positive	PANSS Positive score
+panss_six_total	PANSS-6 Total Score
+panss_supplementary	PANSS Supplementary score
+panss_total	PANSS Total score
+pantsx	PANSS Mean Total score
+par_class	Participant Classification
+percent_sessions	Percentage of sessions completed
+phase	Phase
+phase_ct	Current Phase. Phase patient was in at the time of the assessment Phase 4 refers to the follow-up phase.
+pos_p1	DELUSIONS-Beliefs which are unfounded, unrealistic and idiosyncratic. Basis for rating: Thought content expressed in the interview and its influence on social relations and behavior.
+pos_p2	CONCEPTUAL DISORGANIZATION: Disorganized process of thinking characterized by disruption of goal-directed sequencing, e.g., circumstantiality, loose associations, tangentiality, gross illogicality or thought block. Basis for rating: Cognitive-verbal processes observed during the course of interview.
+pos_p3	HALLUCINATORY BEHAVIOR: Verbal report or behavior indicating perceptions which are not generated by external stimuli. These may occur in the auditory, visual, olfactory or somatic realms. Basis for rating: Verbal report and physical manifectations during the course of interview as well as reports of behavior by primary care workers or family.
+pos_p4	EXCITEMENT: Hyperactivity as reflected in accelerated motor behavior, heightened responsivity to stimuli, hypervigilance or excessive mood lability. Basis for rating: Behavioral manifestations during the course of interview as well as reports of behavior by primary care workers or family.
+pos_p5	GRANDIOSITY: Exaggerated self-opinion and unrealistic convictions of superiority, including delusions of extraordinary abilities, wealth, knowledge, fame, power, and moral righteousness. Basis for rating: Thought content expressed in the interview and its influence on behavior.
+pos_p6	SUSPICIOUSNESS/PERSECUTION: Unrealistic or exaggerated ideas of persecution, as reflected in guardedness, ad distrustful attitude, suspicious hypervigilance or frank delusions that others mean harm. Basis for rating: Thought content expressed in the interview and its influence on behavior.
+pos_p7	HOSTILITY: Verbal and nonverbal expressions of anger and resentment, including sarcasm, passive-aggressive behavior, verbal abuse, and assaultiveness. Basis for rating: interpersonal behavior observed during the interview and reports by primary care workers or family.
+primary_dx	Primary psychiatric diagnosis
+protocol_summary	Protocol summary
+psych_hosp_total	Total number of psychiatric hospitalizations
+psych_hosp_year	Number of psychiatric hospitalizations in last year
+psysoc_243	Total income for the last month (Your Income)
+psysoc_244	Total income for the last month  (Amt Available to You)
+psyt	Psychosis Cluster Total: Total Sum of items BiMA_9 thru BiMA_13
+psyx	Psychosis Cluster Mean: Mean Total Sum of items BiMA_9 thru BiMA_13
+pt_edu_cat	Participant's highest educational level category completed
+pt_edu_cat_orig	Original text: Participant's highest educational level category completed
+pt_edu_years	Participant's years of education
+pt_marital_orig	Original Study Text: Participants marital status
+pt_race_orig	Original Study Text: Race
+qolfx01_id	qolfx01_id
+race	Race of study subject
+rand_num	Randomization Number
+rbg_conf_neg	Self-Confirmation factor. Negative (items 1, 3, 4, 7, 10; scored 1-3)
+rbg_conf_pos	Self-Confirmation factor. Positive (items 1, 3, 4, 7, 10; scored 1-5)
+rbg_depr_neg	Self-Deprecation factor. Negative (items 2, 5, 6, 8, 9; scored 1-3)
+rbg_depr_pos	Self-Deprecation factor. Positive (items 2, 5, 6, 8, 9; scored 1-5)
+relative_type1	Is your relative...
+relative_type2	Is your relative...
+rses_neg	Self-Esteem Total score. Negative (items 1-10 scored 1-3)
+rses_total	Scale total
+sans_14	Current role function-level
+sans_15a	Current role function-Quality: For outpatients only
+sans_15b	Participation in unit: Appropriate activities for inpatients only
+sans_18	Asociality
+sans_19	Anhedonia
+sans_a1	SANS. Affective Flattening or Blunting. Inappropriate Affect
+sans_a2	SANS. Alogia. Poverty of Speech
+sans_a3	SANS. Alogia. Poverty of Content of Speech
+sans_a4	SANS. Alogia. Blocking
+sans_a5	SANS. Alogia. Increased Latency of Response
+sans_a6	SANS. Alogia. Global Rating of Alogia
+sans_aa1	SANS. Avolition-Apathy. Grooming and Hygiene
+sans_aa13	Impersistence at Work or School (relative to gen. population)�
+sans_aa14	Impersistence at Work or School (relative to selected sample)
+sans_aa2	SANS. Avolition-Apathy. Impersistence at Work or School
+sans_aa3	SANS. Avolition-Apathy. Physical Anergia
+sans_aa4	SANS. Avolition-Apathy.  Global Rating of Avolition-Apathy
+sans_aangl	SANS. Anhedonia-Asociality. No global Rating of Anhedonia-Asociality
+sans_afb1	SANS. Affective Flattening or Blunting. Unchanging Facial Expression
+sans_afb2	SANS. Affective Flattening or Blunting. Decreased Spontaneous Movements
+sans_afb3	SANS. Affective Flattening or Blunting. Paucity of Expressive Gestures
+sans_afb4	SANS. Affective Flattening or Blunting. Poor Eye Contact
+sans_afb5	SANS. Affective Flattening or Blunting.  Affective Nonresponsivity
+sans_afb6	SANS. Affective Flattening or Blunting. Lack of Vocal Inflections
+sans_afb7	SANS. Affective Flattening or Blunting. Global Rating of Affective Flattening
+sans_afngl	SANS. Affective Flattening or Blunting. No global Rating of Affective Flattening
+sans_anas1	SANS. Anhedonia-Asociality. Recreational Interests and Activities
+sans_anas2	SANS. Anhedonia-Asociality. Sexual Interest and Activity
+sans_anas3	SANS. Anhedonia-Asociality.  Ability to Feel Intimacy and Closeness
+sans_anas4	SANS. Anhedonia-Asociality. Relationship with Friends and Peers
+sans_anas5	SANS. Anhedonia-Asociality. Global Rating of Anhedonia-Asociality
+sans_anasngl	SANS. Anhedonia-Asociality. No global Rating of Anhedonia-Asociality
+sans_angl	SANS. Alogia. No global Rating of Alogia
+sans_att1	SANS. Attention. Social Inattentiveness
+sans_att2	SANS. Attention. Inattentiveness during mental Status Testing
+sans_att3	SANS. Attention. Global Rating of Attention
+sans_attngl	SANS. Attention. No global Rating of Attention
+sans_comments1	Unchanging Facial Expression - Additional Comments 
+sans_comments10	Blocking - Additional Comments
+sans_comments11	Increased Latency of Response - Additional Comments
+sans_comments12	Global Rating of Alogia - Additional Comments
+sans_comments13	Grooming and Hygiene - Additional Comments
+sans_comments14	Current Role Function - Additional Comments
+sans_comments15	Current Role Function: Quality - Additional Comments
+sans_comments16	Current Role Function: Appropriate Activities - Additional Comments
+sans_comments17	Physical Anergia - Additional Comments
+sans_comments18	Global Rating of Avolition - Additional Comments
+sans_comments19	Asociality - Additional Comments
+sans_comments2	Decreased Spontaneous Movement - Additional Comments
+sans_comments20	Anhedonia - Additional Comments
+sans_comments21	Decreased Sexual Interest and Activity - Additional Comments
+sans_comments22	Ability to Feel Intimacy and Closeness - Additional Comments
+sans_comments23	Global Rating of Asociality: Anhedonia - Additional Comments
+sans_comments3	Paucity of Expressive Gestures - Additional Comments
+sans_comments4	Poor Eye Contact - Additional Comments
+sans_comments5	Affective Non-Responsivity - Additional Comments
+sans_comments6	Lack of Vocal Inflections - Additional Comments
+sans_comments7	Global Rating of Affective Flattening - Additional Comments
+sans_comments8	Poverty of Speech - Additional Comments
+sans_comments9	Poverty of Content of Speech - Additional Comments
+sans_neg	SANS Negative factor
+sans_sub_avol_apth	Avolition/Apathy
+sans_total	SANS Total
+sans_totgl	SANS Total global
+sans_totngl	SANS Total no global
+saps19	DSM IV CHECKLIST: 19) Deserved punishment 
+saps20	DSM IV CHECKLIST: 20) Nihilistic delusions
+saps21	DSM IV CHECKLIST: 21) Delusions of poverty 
+saps22	DSM IV CHECKLIST: 22) Delusions of hopelessness 
+saps23	DSM IV CHECKLIST: 23) Delusions of worthlessness 
+saps_ad11	Second checker
+saps_ad12	Patient status
+saps_ad13	Medication status
+saps_ad14	Source interview
+saps_ad15	Source staff
+saps_ad16	Source family
+saps_ad17	Source friends
+saps_ad18	Source other
+saps_ad19	Interview reliability
+saps_ad2	Document number
+saps_ad3	First entry person
+saps_ad4	Second entry person
+saps_ad5	Assessment code
+saps_ad6	Procedure code
+saps_ad7	Reliability code
+saps_bb1	SAPS. Bizzarre Behavior. Clothing and Appearance
+saps_bb2	SAPS. Bizzarre Behavior. Social and Sexual Behavior
+saps_bb3	SAPS. Bizzarre Behavior. Aggressive and Agitated Behavior
+saps_bb4	SAPS. Bizzarre Behavior. Repetitive or stereotyped Behavior
+saps_bb5	SAPS. Bizzarre Behavior. Global Rating of Severity of Bizarre Behavior
+saps_bbngl	SAPS. Bizarre Behavior. No global Rating of Severity of Bizarre Behavior
+saps_d1	SAPS. Delusions. Persecutory Delusions
+saps_d10	SAPS. Delusions. Thought Broadcasting
+saps_d11	SAPS. Delusions. Thought Insertion
+saps_d12	SAPS. Delusions. Thought Withdrawal
+saps_d13	SAPS. Delusions. Global Rating of Severity of Delusions
+saps_d2	SAPS. Delusions. Delusions of Jealousy
+saps_d3	SAPS. Delusions. Delusions of Sin or Guilt
+saps_d4	SAPS. Delusions. Grandiose Delusions
+saps_d5	SAPS. Delusions. Religious Delusions
+saps_d6	SAPS. Delusions. Somatic Delusions
+saps_d7	SAPS. Delusions. Ideas and Delusions of Reference
+saps_d8	SAPS. Delusions. Delusions of Being Controlled
+saps_d9	SAPS. Delusions. Delusions of Mind Reading
+saps_df	SAPS Disorder Factor
+saps_dngl	SAPS. Delusions. No global Rating of Severity of Delusions
+saps_h1	SAPS. Hallucinations.  Auditory Hallucinations
+saps_h2	SAPS. Hallucinations.  Voices Commenting
+saps_h3	SAPS. Hallucinations.  Voices Conversing
+saps_h4	SAPS. Hallucinations.  Somatic or Tactile Hallucinations
+saps_h5	SAPS. Hallucinations.  Olfactory Hallucinations
+saps_h6	SAPS. Hallucinations.  Visual Hallucinations
+saps_h7	SAPS. Hallucinations.  Global Rating of Severity of Hallucinations
+saps_hngl	SAPS. Hallucinations. No global Rating of Severity of Hallucinations
+saps_pftd1	SAPS. Positive Formal Thought Disorder. Derailment (Loose Associations)
+saps_pftd10	SAPS. Positive Formal Thought Disorder. Inappropriate Affect
+saps_pftd2	SAPS. Positive Formal Thought Disorder. Tangentiality
+saps_pftd3	SAPS. Positive Formal Thought Disorder. Incoherence (word salad, Schizophasia)
+saps_pftd4	SAPS. Positive Formal Thought Disorder. Illogicality
+saps_pftd5	SAPS. Positive Formal Thought Disorder. Circumstantiality
+saps_pftd6	SAPS. Positive Formal Thought Disorder. Pressure of Speech
+saps_pftd7	SAPS. Positive Formal Thought Disorder. Distractible Speech
+saps_pftd8	SAPS. Positive Formal Thought Disorder. Clanging
+saps_pftd9	SAPS. Positive Formal Thought Disorder. Global Rating of Positive Formal Thought Disorder
+saps_pftngl	SAPS. Positive Formal Thought Disorder. No global Rating of Positive Formal Thought Disorder
+saps_psf	SAPS Psychotic Factor
+saps_sans01_id	saps_sans01_id
+saps_total	SAPS Total
+saps_totgl	SAPS Total global
+saps_totngl	SAPS. Total no  global
+sasii_anguish	SAS-II Interpersonal anguish factor (items 4; 5; 22; 23; 24; 25; 27; 28; 29; 38; 44; 45)
+sasii_primary	SAS-II Primary Relationships factor (items 10; 11; 12; 14)
+sasii_selfcare	SAS-II Self-care factor (items 26; 42; 43)
+sasii_sexrel	SAS-II Sexual relations factor (items 15; 16; 21; 39; 40; 41)
+sasii_soclei	SAS-II Social leisure factor (items 30; 31; 32; 34; 35; 36; 37)
+sasii_wrkaff	SAS-II Work affinity  factor (items 6; 7)
+sb_1	How often do you time with a friend who does not live with you
+sb_2	How often do you phone a friend who does not live with you
+sb_3	How often do you make plans ahead of time to do something with a friend
+sb_4	How often do you spend time with someone you consider more than a friend, like a boyfriend, girlfriend or your spouse
+sbs_actout	Social Behaviour Scale: Acting out bizarre ideas
+sbs_appearancehygiene	Social Behaviour Scale: Personal appearance and hygiene
+sbs_attnseek	Social Behaviour Scale: Attention-seeking behavior
+sbs_coherence	Social Behaviour Scale: Coherence of conversation
+sbs_concentration	Social Behaviour Scale: Concentration
+sbs_depression	Social Behaviour Scale: Depression
+sbs_hostilityfriendliness	Social Behaviour Scale: Hostility/friendliness
+sbs_inapp_conversation	Social Behaviour Scale: Oddity/Inappropriateness of conversation
+sbs_inapp_sexual	Social Behaviour Scale: Inappropriate sexual behavior
+sbs_initiative	Social Behaviour Scale: Taking initiative
+sbs_laughing	Social Behaviour Scale: Laughing and talking to self
+sbs_mannershabits	Social Behaviour Scale: Socially unacceptable manners or habits
+sbs_other_behaviors	Social Behaviour Scale: Other behaviors that impede progress
+sbs_overactivity	Social Behaviour Scale: Overactivity and restlessness
+sbs_panicphobias	Social Behaviour Scale: Panic attacks and phobias
+sbs_posturing	Social Behaviour Scale: Posturing and mannerisms
+sbs_slowness	Social Behaviour Scale: Slowness
+sbs_socialcon	Social Behaviour Scale: Ability to make appropriate social contacts
+sbs_suicidal	Social Behaviour Scale: Suicidal ideas and self-harm
+sbs_total	Social Behaviour Scale: total score Q1-21
+sbs_underactivity	Social Behaviour Scale: Underactivity
+sbs_violent	Social Behaviour Scale: Violent; threatening or destructive behavior
+schizophrenia_diagnosis	Schizophrenia (N=no diagnosis for any first degree relative; Y=positive lifetime diagnosis for one or more first degree relatives)
+scoring_digitspan_raw	Digit Span Raw Score
+scoring_digitspan_scaled	Digit Span Scaled Score
+scoring_picturecomp_raw	Picture Completion Raw Score
+scoring_picturecomp_scaled	Picture Completion Scaled Score
+scoring_vocabulary_raw	WAIS. Vocabulary Raw Score
+scoring_vocabulary_scaled	Vocabulary Scaled Score
+sevscore	Total Movement Severity score
+sex	Sex of subject at birth
+sexdesc	Participant sex at birth
+site	Site
+source	Reliability - Source of Information
+src_subject_id	Subject ID how it's defined in lab/project
+srcchart	Source: Chart
+srcother	Source: Other (e.g., police report)
+srcparent	Source: Parent
+srcpatient	Source: Patient
+srcpolice	Source: Police
+srcprofessional	Source: Mental health professionals
+srcrelatives	Source: Relatives
+study	Study; The code for each individual study
+study_condition	Study condition to which participant was assigned
+study_id	Study ID number
+study_level	Last degree succeeded
+subjectkey	The NDAR Global Unique Identifier (GUID) for research subject
+sxrem	Symptom remission
+t1wk	Weeks since Treatment Session 1
+throwball	Throw a ball to hit a target
+time_point	Assessment time point
+timepoint_label	Timepoint/visit label
+tmta_comp_raw	Trailmaking test Condition 1/letters (Computerized): Trial 1, Time to completion (Seconds) 
+tmta_errors	Trailmaking test Part A (Paper & pencil): Number of errors
+tmta_raw	Trailmaking test part A (Paper & pencil): Time to completion (Seconds)
+tmta_tscore	Trailmaking test part A (Paper & pencil): Time to completion (T-score)
+tmtb_comp_raw	Trailmaking test Condition 2/letters+numbers (Computerized): Trial 1, Time to completion (Seconds) 
+tmtb_errors	Trailmaking test Part B (Paper & pencil): Number of errors
+tmtb_raw	Trailmaking test Part B (Paper & pencil): Time to completion (Seconds)
+tmtb_tscore	Trailmaking test Part B (Paper & pencil): Time to completion (T-score)
+toldx_initexec	Tower of London - DX: Ratio of initiation to Execution time
+toldx_move	Tower of London - DX: Total move score
+trtgrp_p	Treatment Group
+truncvis	Truncated Visit Number
+ttt_arms	Treatment arms of this study. Individualized therapy (RECOS program) compared with the more general Cognitive Remediation Therapy (CRT)
+txstat1	Treatment status 1
+txstat10	Treatment status 10
+txstat11	Treatment status 11
+txstat12	Treatment status 12
+txstat13	Treatment status 13
+txstat2	Treatment status 2
+txstat3	Treatment status 3
+txstat4	Treatment status 4
+txstat5	Treatment status 5
+txstat6	Treatment status 6
+txstat7	Treatment status 7
+txstat8	Treatment status 8
+txstat9	Treatment status 9
+version	Version/code of assessment
+version_form	Form used/assessment name
+visday	Number of days from study baseline to date of visit
+visit	Visit name
+visitid	MetaTrial Visit ID
+visnum	Numeric Visit Number
+vr_comfort_move_date	Date Signed:
+w1posts	Wallwork 5-Factor Solution Positive Factor Total Score
+w1postsx	Wallwork 5 Factor Score Positive Mean total score
+w2negts	Wallwork 5-Factor Solution Negative Factor Total Score
+w2negtsx	Wallwork 5 Factor Score Negative Mean total score
+w3dists	Wallwork 5-Factor Solution Disorganized/Concrete Factor Total Score
+w3distsx	Wallwork 5 Factor Score Cognitive Mean total score
+w4excts	Wallwork 5-Factor Solution Excited Factor Total Score
+w4exctsx	Wallwork 5 Factor Score Emotion Mean total score
+w5depts	Wallwork 5-Factor Solution Depressed Factor Total Score
+w5deptsx	Wallwork 5 Factor Score Hostility Mean total score
+wais_digsym_raw	Wechsler Adult Intelligence Scale Digit-Symbol Substitution: Raw score
+wais_digsym_scaled	Wechsler Adult Intelligence Scale Digit-Symbol Substitution: Scaled score
+wais_fsiq_indexscre	WAIS. IQ/Index Scores
+wais_pictarr_raw	Wechsler Adult Intelligence Scale Picture Arrangement: Raw score
+wais_pictarr_scaled	Wechsler Adult Intelligence Scale Picture Arrangement: Scaled score
+wais_piq_indexscre	WAIS. Performance IQ/Index Scores
+wais_version	WAIS Version
+wais_viq_indexscre	WAIS. Verbal IQ/Index Scores
+wbi_cooperate	Work Behavior Inventory: Cooperativeness scale (items B1-B7)
+wbi_general	Work Behavior Inventory: General rating of work behavior
+wbi_habits	Work Behavior Inventory: Work habits (items C1-C7)
+wbi_presentation	Work Behavior Inventory: Personal presentation (items E1-E7)
+wbi_quality	Work Behavior Inventory: Work Quality (items D1-D7)
+wbi_social	Work Behavior Inventory: Social skills scale (items A1-A7)
+wbi_total	Work Behavior Inventory: Total score (items A1-E7)
+wcst_categories	Wisconsin Card Sorting Test: Categories Achieved
+wcst_method	Wisconsin Card Scoring Test: Administration method
+wcst_nonpersev_errors	Wisconsin Card Sorting Test: Non-Perseverative Errors
+wcst_percent_concep_scaled	Wisconsin Card Sorting Test: Percent Conceptual Reponses (Scaled)
+wcst_percent_conceptual	Wisconsin Card Sorting Test: Percent Conceptual Responses
+wcst_persev_errors	Wisconsin Card Sorting Test: Perseverative Errors
+week	Week in level/study
+white	5. Race
+wkstart_date1	Week start date 1
+wkstart_date2	Week start date 2
+wkstart_date3	Week start date 3
+wms_ss_raw	Wechsler Memory Scale III: Spatial Span subtest (Sum of scores on backwards and forwards conditions; raw score)
+wms_ss_tscore	Wechsler Memory Scale III: Spatial Span subtest (Sum of scores on backwards and forwards conditions T-score)
+wr_totalrawscore	Word Reading Total Raw Score
+writeletter	Write a letter legibly
+yqbo036	Have you ever been homeless for a week or longer?
