@@ -52,6 +52,29 @@ add_difference_col <- function(df, col_prefix) {
     }
 }
 
+pkey <- c("subjectkey") # Primary key for joining
+outcome_cols <- c(
+    "wcst_persev_errors",
+    "wcst_percent_conceptual",
+    "wcst_percent_concep_scaled",
+    "wcst_nonpersev_errors",
+    "wcst_categories",
+    "fas_n_responses",
+    "rses_total",
+    "sbs_total",
+    "sbs_posturing",
+    "sbs_other_behaviors",
+    "scoring_vocabulary_scaled",
+    "scoring_vocabulary_raw",
+    "scoring_digitspan_scaled",
+    "scoring_digitspan_raw",
+    "bprs_total",
+    "bprs_unus",
+    "bprs_hall",
+    "panss_total",
+    "tmta_comp_raw"
+)
+
 demod <- read_dctrs_file("demod01.txt") |>
     filter_na_cols() |>
     select(-c("pt_race_orig", "ethnicity")) |>
@@ -64,7 +87,7 @@ qolfx_baseline <- qolfx |> filter(time_point == 10) |> filter_na_cols()
 
 qolfx_followup <- qolfx |>
     filter(time_point == 41) |>
-    select(subjectkey, rses_total, sbs_total, days_baseline)
+    select(any_of(c(pkey, "days_baseline", outcome_cols)))
 
 # Issue inferring this column type, so specify it
 cog_col_types <- readr::cols(wr_totalrawscore = "i", )
@@ -74,7 +97,7 @@ cog_baseline <- cog |> filter(time_point == 10) |> filter_na_cols()
 
 cog_followup <- cog |>
     filter(time_point == 41) |>
-    select(subjectkey, wcst_persev_errors, tmta_comp_raw, days_baseline)
+    select(any_of(c(pkey, "days_baseline", outcome_cols)))
 
 saps_sans <- read_dctrs_file("saps_sans01.txt")
 
@@ -86,7 +109,7 @@ bprs_baseline <- bprs |> filter(time_point == 10) |> filter_na_cols()
 
 bprs_followup <- bprs |>
     filter(time_point == 41) |>
-    select(subjectkey, bprs_total, days_baseline)
+    select(any_of(c(pkey, "days_baseline", outcome_cols)))
 
 panss <- read_dctrs_file("panss01.txt")
 
@@ -96,23 +119,14 @@ panss_baseline <- panss |> filter(time_point == 10) |> filter_na_cols()
 
 panss_followup <- panss |>
     filter(time_point == 41) |>
-    select(subjectkey, panss_total, days_baseline)
+    select(any_of(c(pkey, "days_baseline", outcome_cols)))
 
 # Join all data frames together
-pkey <- c("subjectkey") # Primary key for joining
-
 drop_baseline_cols <- c(
     "study_id",
     "study_condition",
     "time_point",
     "days_baseline"
-)
-outcome_cols <- c(
-    "rses_total",
-    "sbs_total",
-    "bprs_total",
-    "panss_total",
-    "tmta_comp_raw"
 )
 factor_cols <- c(
     "sex",
@@ -152,6 +166,11 @@ df_joint_2091 <- demod |>
             ))
         ),
         by = pkey
+    ) |>
+    full_join(
+        select(cog_followup, -days_baseline),
+        by = pkey,
+        suffix = follow_up_baseline_suffix
     ) |>
     left_join(
         select(saps_sans_baseline, -any_of(drop_baseline_cols)),
