@@ -6,3 +6,4 @@ results/*
 !results/.gitkeep
 Data/*
 !Data/.gitkeep
+!Data/colmn_descriptions.txt
