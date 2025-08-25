@@ -42,13 +42,6 @@ studies_of_interest <- c("4155", "5693", "8134", "9212")
 
 df <- df_joint_2091 |>
     select(-any_of(near_zero_variance_cols)) |>
-    mutate(
-        race = factor(case_when(
-            race == "White" ~ "White",
-            race == "Unknown or not reported" ~ NA_character_,
-            TRUE ~ "Non-White", # Merge 'Asian' and 'Black or African American'
-        ))
-    ) |>
     filter(
         study_condition >= 0,
         primary_dx != 5,
@@ -57,16 +50,25 @@ df <- df_joint_2091 |>
         # Positivity filters to match study 4155:
         interview_age >= 228 & interview_age <= 768,
         pt_edu_years >= 9 & pt_edu_years <= 17,
+    ) |>
+    mutate(
+        # race as it appears in the data after (before) after filters:
+        # Asian: (26) 11
+        # Black or African American: (135) 46
+        # Unknown or not reported: (10) 6
+        # White: (255) 125
+        # <NA>: (5) 0
+        race_merged = factor(case_when(
+            race == "White" ~ "White",
+            race == "Unknown or not reported" ~ NA_character_,
+            TRUE ~ "Non-White", # Merge 'Asian' and 'Black or African American'
+        ))
     )
 
 arrow::write_parquet(df, file.path(data_dir, "analysis_2091.parquet"))
 
-# specify outcome of interest, treatment and study indicator
-y <- "tmta_comp_raw.diff"
-a <- "study_condition"
-s <- "study_id"
-# demographic specify covariates
-x_cols <- c(
+# Plot missing data patterns for baseline and follow-up variables
+candidate_predictors <- c(
     "interview_age",
     "pt_edu_years",
     "pt_marital_orig",
@@ -79,8 +81,6 @@ x_cols <- c(
     "age_1st_sx"
 )
 
-
-# Plot missing data patterns for baseline and follow-up variables
 plt_missing <- function(cols, label) {
     title <- paste0("Missing Data Patterns for ", label)
     df |>
@@ -89,8 +89,59 @@ plt_missing <- function(cols, label) {
         labs(title = title) +
         theme_minimal()
 }
+
 plt_baseline <- plt_missing(baseline_cols, "Baseline Variables")
 plt_follow_up <- plt_missing(follow_up_cols, "Follow-up Variables")
-plt_demog <- plt_missing(x_cols, "Demographic Variables")
+plt_cov <- plt_missing(candidate_predictors, "Predictor Variables")
 
-gridExtra::grid.arrange(plt_baseline, plt_follow_up, plt_demog, nrow = 1)
+gridExtra::grid.arrange(plt_baseline, plt_follow_up, plt_cov, nrow = 1)
+
+# Estimate treatment effect using surrogatesR package
+
+y <- "tmta_comp_raw.diff"
+exposure.formula <- as.formula("study_condition ~ 1")
+
+x_cols <- c(
+    # "wcst_persev_errors.bsln",
+    # "wcst_percent_conceptual.bsln",
+    # "wcst_percent_concep_scaled.bsln",
+    # "wcst_nonpersev_errors.bsln",
+    # "wcst_categories.bsln",
+    # "fas_n_responses.bsln",
+    "interview_age",
+    "pt_edu_years",
+    # "race",
+    "sex"
+    # "pt_edu_cat"
+)
+surrogate_cols <- c(
+    "wcst_persev_errors.fllwp",
+    "wcst_percent_conceptual.fllwp",
+    "wcst_percent_concep_scaled.fllwp",
+    "wcst_nonpersev_errors.fllwp",
+    "wcst_categories.fllwp"
+)
+
+is.not.na <- function(x) !is.na(x)
+
+surrogate.indicator <- df |>
+    select(all_of(surrogate_cols)) |>
+    rowSums() |>
+    is.not.na()
+
+# surrogatesR::
+source("R/surrogates.R")
+teffects(
+    exposure.formula = exposure.formula,
+    outcome.formula = as.formula(paste(y, "~", paste(x_cols, collapse = "+"))),
+    surrogate.formula = as.formula(paste(
+        y,
+        "~",
+        paste(c(x_cols, surrogate_cols), collapse = "+")
+    )),
+    outcome.family = "gaussian",
+    sample.indicator = df$study_id == "5693",
+    surrogate.indicator = surrogate.indicator,
+    data = df,
+    method = "RA-outcome"
+)
