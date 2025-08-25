@@ -1,7 +1,51 @@
+safe_xtx_inv <- function(qr) {
+    # Compute (X'WX)^-1 from the QR decomposition of X
+    # If some columns of X are zero, then return a partial inverse
+    # with zeros in the problematic entries
+    non_zero <- colMeans(qr) != 0
+    if (all(non_zero)) {
+        return(chol2inv(qr))
+    }
+
+    d <- length(non_zero)
+    non_zero_cols <- which(non_zero)
+    inv <- chol2inv(qr[, non_zero_cols])
+    out <- matrix(0, ncol = d, nrow = d)
+    out[non_zero_cols, non_zero_cols] <- inv
+    out
+}
+
 #' @export
-influence_glm <- function(object, x = object$x) {
-    xtx_inv <- NROW(object$y) * chol2inv(object$qr$qr)
-    (x * object$prior.weights * (object$y - object$fitted.values)) %*% xtx_inv
+safe_glm_predict <- function(object, newdata = NULL) {
+    # GLM prediction that ignores NA coefficients
+    non_na_coefs <- which(!is.na(object$coefficients))
+    newdata[, non_na_coefs] %*% object$coefficients[non_na_coefs]
+}
+
+#' @export
+score <- function(x, object, non_zero_x = NULL) {
+    # Compute GLM Score: X * W * (Y - mu)
+    # Account for possible rows with zero weight fitting by returning 0
+    if (is.null(non_zero_x)) {
+        x_obj <- x
+    } else {
+        x_obj <- x[non_zero_x, ]
+    }
+    out <- (x_obj * object$prior.weights * (object$y - object$fitted.values))
+
+    if (is.null(non_zero_x)) {
+        return(out)
+    }
+
+    full_out <- matrix(0, nrow = NROW(x), ncol = NCOL(x))
+    full_out[non_zero_x, ] <- out
+    full_out
+}
+
+#' @export
+influence_glm <- function(object, x = object$x, non_zero_x = NULL) {
+    xtx_inv <- NROW(x) * safe_xtx_inv(object$qr$qr)
+    score(x, object, non_zero_x) %*% xtx_inv
 }
 
 #' @export
@@ -9,31 +53,56 @@ influence_glm_two_stage <- function(
     object1,
     object2,
     x1 = object1$x1,
-    x2 = object2$x2
+    x2 = object2$x2,
+    non_zero_x1 = NULL,
+    non_zero_x2 = NULL
 ) {
+    n <- NROW(x1)
+
     # two stage regression where object 2 is fitted on predictions from object 1
     # returns influence function for coefficients of object 2
-    m1 <- (x1 * object1$prior.weights * (object1$y - object1$fitted.values))
-    m2 <- (x2 * object2$prior.weights * (object2$y - object2$fitted.values))
+    m1 <- score(x1, object1, non_zero_x1)
+    m2 <- score(x2, object2, non_zero_x2)
 
-    n <- NROW(object1$y)
-    x1_t_x1_inv <- n * chol2inv(object1$qr$qr)
-    x2_t_x2_inv <- n * chol2inv(object2$qr$qr)
-    dlink1 <- object1$family$mu.eta
-    wt <- dlink1(object1$linear.predictor) * object2$prior.weights
-    x1_t_x2 <- crossprod(x1, x2 * wt) / n
+    x1_t_x1_inv <- n * safe_xtx_inv(object1$qr$qr)
+    x2_t_x2_inv <- n * safe_xtx_inv(object2$qr$qr)
 
+    linear_predictor1 <- safe_glm_predict(object1, x1)
+    d_mu_d_eta1 <- object1$family$mu.eta(linear_predictor1)
+
+    if (!is.null(non_zero_x2)) {
+        prior_weight2 <- rep(0, length(non_zero_x2))
+        prior_weight2[non_zero_x2] <- object2$prior.weights
+    } else {
+        prior_weight2 <- object2$prior.weights
+    }
+
+    wt <- d_mu_d_eta1 * prior_weight2
+    wt_non_zero <- wt > 0
+    x1_t_x2 <- crossprod(
+        x1[wt_non_zero, ],
+        x2[wt_non_zero, ] * wt[wt_non_zero]
+    ) /
+        n
     (m2 %*% x2_t_x2_inv) + (m1 %*% (x1_t_x1_inv %*% x1_t_x2 %*% x2_t_x2_inv))
 }
 
 #' @export
 fit_outcome_model <- function(y, X, family, weights) {
-    model <- stats::glm.fit(X, y, family = family, weights = weights)
-    dlink <- family$mu.eta # derivative of mean wrt to linear predictor
+    weights_non_zero <- weights > 0
+    model <- stats::glm.fit(
+        X[weights_non_zero, ],
+        y[weights_non_zero],
+        family = family,
+        weights = weights[weights_non_zero]
+    )
+    linear_predictor <- safe_glm_predict(model, X)
+    preds <- family$linkinv(linear_predictor)
+    d_mu_d_eta <- family$mu.eta(linear_predictor)
     list(
-        fitted.values = model$fitted.values,
-        d_mu_d_eta = dlink(model$linear.predictor),
-        coef_influences = influence_glm(model, X)
+        fitted.values = preds,
+        d_mu_d_eta = d_mu_d_eta,
+        coef_influences = influence_glm(model, X, weights_non_zero)
     )
 }
 
@@ -46,18 +115,39 @@ fit_outcome_model_two_stage <- function(
     weights1 = NULL,
     weights2 = NULL
 ) {
-    model1 <- stats::glm.fit(X1, y, family = family, weights = weights1)
-    model2 <- stats::glm.fit(
-        X2,
-        model1$fitted.values,
+    weights1_non_zero <- weights1 > 0
+    model1 <- stats::glm.fit(
+        X1[weights1_non_zero, ],
+        y[weights1_non_zero],
         family = family,
-        weights = weights2
+        weights = weights1[weights1_non_zero]
     )
-    dlink <- family$mu.eta # derivative of mean wrt to linear predictor
+
+    linear_predictor1 <- safe_glm_predict(model1, newdata = X1)
+    preds1 <- family$linkinv(linear_predictor1)
+
+    weights2_non_zero <- weights2 > 0 & weights1_non_zero
+    model2 <- stats::glm.fit(
+        X2[weights2_non_zero, ],
+        preds1[weights2_non_zero],
+        family = family,
+        weights = weights2[weights2_non_zero]
+    )
+    linear_predictor2 <- safe_glm_predict(model2, X2)
+    preds2 <- family$linkinv(linear_predictor2)
+    d_mu_d_eta <- family$mu.eta(linear_predictor2)
+
     list(
-        fitted.values = model2$fitted.values,
-        d_mu_d_eta = dlink(model2$linear.predictor),
-        coef_influences = influence_glm_two_stage(model1, model2, X1, X2)
+        fitted.values = preds2,
+        d_mu_d_eta = d_mu_d_eta,
+        coef_influences = influence_glm_two_stage(
+            model1,
+            model2,
+            X1,
+            X2,
+            weights1_non_zero,
+            weights2_non_zero
+        )
     )
 }
 
@@ -224,6 +314,7 @@ teffects <- function(
     frame_call$data <- mf[["data"]]
     frame_call$weights <- mf[["weights"]]
     frame_call$drop.unused.levels <- TRUE
+    frame_call$na.action <- stats::na.pass
     frame <- eval(as.call(frame_call), parent.frame())
     A <- stats::model.response(frame, "any")
     weights <- as.vector(stats::model.weights(frame))
@@ -275,7 +366,7 @@ teffects <- function(
         stop("negative weights not allowed")
     }
     if (is.null(outcome.indicator)) {
-        outcome.indicator <- rep(TRUE, NROW(Y))
+        outcome.indicator <- !is.na(Y)
     }
     if (is.null(surrogate.indicator)) {
         surrogate.indicator <- rep(TRUE, NROW(Y))
