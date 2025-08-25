@@ -65,6 +65,17 @@ df <- df_joint_2091 |>
         ))
     )
 
+# Get grouped mean of fas_n_responses.bsln by study_id
+tbl_fas_n <- aggregate(fas_n_responses.bsln ~ study_id, mean, data = df)
+df <- df |>
+    left_join(tbl_fas_n, by = "study_id", suffix = c("", ".study_mean")) |>
+    mutate(
+        fas_n_responses.bsln.imputed = coalesce(
+            fas_n_responses.bsln,
+            fas_n_responses.bsln.study_mean
+        )
+    )
+
 arrow::write_parquet(df, file.path(data_dir, "analysis_2091.parquet"))
 
 # Plot missing data patterns for baseline and follow-up variables
@@ -102,17 +113,10 @@ y <- "tmta_comp_raw.diff"
 exposure.formula <- as.formula("study_condition ~ 1")
 
 x_cols <- c(
-    # "wcst_persev_errors.bsln",
-    # "wcst_percent_conceptual.bsln",
-    # "wcst_percent_concep_scaled.bsln",
-    # "wcst_nonpersev_errors.bsln",
-    # "wcst_categories.bsln",
-    # "fas_n_responses.bsln",
     "interview_age",
     "pt_edu_years",
-    # "race",
-    "sex"
-    # "pt_edu_cat"
+    "sex",
+    "fas_n_responses.bsln.imputed"
 )
 surrogate_cols <- c(
     "wcst_persev_errors.fllwp",
@@ -124,22 +128,49 @@ surrogate_cols <- c(
 
 is.not.na <- function(x) !is.na(x)
 
-surrogate.indicator <- df |>
-    select(all_of(surrogate_cols)) |>
-    rowSums() |>
-    is.not.na()
+estimate <- function(study_id, method) {
+    sample.indicator <- df$study_id == study_id
 
-surrogatesR::teffects(
-    exposure.formula = exposure.formula,
-    outcome.formula = as.formula(paste(y, "~", paste(x_cols, collapse = "+"))),
-    surrogate.formula = as.formula(paste(
-        y,
-        "~",
-        paste(c(x_cols, surrogate_cols), collapse = "+")
-    )),
-    outcome.family = "gaussian",
-    sample.indicator = df$study_id == "5693",
-    surrogate.indicator = surrogate.indicator,
-    data = df,
-    method = "RA-outcome"
+    surrogate.indicator <- df |>
+        select(all_of(surrogate_cols)) |>
+        rowSums() |>
+        is.not.na()
+
+    surrogatesR::teffects(
+        exposure.formula = exposure.formula,
+        outcome.formula = as.formula(paste(
+            y,
+            "~",
+            paste(x_cols, collapse = "+")
+        )),
+        surrogate.formula = as.formula(paste(
+            y,
+            "~",
+            paste(c(x_cols, surrogate_cols), collapse = "+")
+        )),
+        outcome.family = "gaussian",
+        sample.indicator = sample.indicator,
+        surrogate.indicator = surrogate.indicator,
+        data = df,
+        method = method
+    )
+}
+
+allowed_methods <- c(
+    "RA-surrogate-pooled",
+    # "RA-surrogate-unpooled",
+    "RA-outcome"
 )
+inputs <- expand.grid(study = studies_of_interest, method = allowed_methods)
+
+results <- apply(inputs, 1, function(row) {
+    study_id <- row[[1]]
+    method <- row[[2]]
+    cat("Estimating for study", study_id, "using method", method, "\n")
+    estimate(study_id, method)
+})
+
+inputs["estimate"] <- sapply(results, function(res) res$coefs[1])
+inputs["std.error"] <- sapply(results, function(res) res$std.err[1])
+
+print(inputs)
