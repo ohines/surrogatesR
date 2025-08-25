@@ -4,6 +4,6 @@
 .Rhistory
 results/*
 !results/.gitkeep
-Data/*
-!Data/.gitkeep
-!Data/column_descriptions.txt
+target/*
+!target/.gitkeep
+!target/column_descriptions.txt

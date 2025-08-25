@@ -1,7 +1,7 @@
 library(dplyr)
 library(ggplot2)
 
-data_dir <- "Data"
+data_dir <- "target"
 df_joint_2091 <- arrow::read_parquet(file.path(data_dir, "joint_2091.parquet"))
 
 follow_up_suffix <- ".fllwp"
@@ -129,9 +129,7 @@ surrogate.indicator <- df |>
     rowSums() |>
     is.not.na()
 
-# surrogatesR::
-source("R/surrogates.R")
-teffects(
+surrogatesR::teffects(
     exposure.formula = exposure.formula,
     outcome.formula = as.formula(paste(y, "~", paste(x_cols, collapse = "+"))),
     surrogate.formula = as.formula(paste(

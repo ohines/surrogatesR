@@ -15,7 +15,7 @@ To access the data, you will need to submit a data access request through the NI
 The relevant permission group is "Database of Cognitive Training and Remediation Studies (DCTRS)"
 and the collection is [DCTRS Collection 2091](https://dx.doi.org/10.15154/5m33-1e82).
 
-A description of the data columns is available in `Data/column_descriptions.txt`.
+A description of the data columns is available in `target/column_descriptions.txt`.
 
 ### Background
 

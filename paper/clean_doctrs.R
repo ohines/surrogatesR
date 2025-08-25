@@ -4,7 +4,7 @@ library(dplyr)
 # https://github.com/NDAR/nda-tools
 # Modify as needed
 data_2091_dir <- path.expand("~/NDA/nda-tools/downloadcmd/packages/1240352")
-out_dir <- "Data"
+out_dir <- "target"
 
 # Columns to ignore when reading in data
 ignore_cols <- c(
