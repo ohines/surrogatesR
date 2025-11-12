@@ -83,7 +83,7 @@ candidate_predictors <- c(
 plt_missing <- function(cols, label) {
     # get correlations with the outcome for each predictor/surrogate column
     df |>
-        select(where(~is.numeric(.))) |>
+        select(where(~ is.numeric(.))) |>
         summarise(across(
             any_of(cols),
             ~ cor(.x, df[[outcome_col]], use = "pairwise.complete.obs")
@@ -101,6 +101,7 @@ plt_missing <- function(cols, label) {
 
 plt_baseline <- plt_missing(baseline_cols, "Baseline Variables")
 plt_follow_up <- plt_missing(follow_up_cols, "Follow-up Variables")
+plt_diff <- plt_missing(diff_cols, "Difference Variables")
 plt_cov <- plt_missing(candidate_predictors, "Predictor Variables")
 
 gridExtra::grid.arrange(plt_baseline, plt_follow_up, plt_cov, nrow = 1)
@@ -119,9 +120,9 @@ surrogate_cols <- c(
     # "wcst_persev_errors.fllwp",
     # "wcst_percent_conceptual.fllwp",
     # "wcst_percent_concep_scaled.fllwp",
-    "wcst_nonpersev_errors.fllwp",
-    "wcst_categories.fllwp",
-    "bprs_total.fllwp"
+    "wcst_nonpersev_errors.diff",
+    "sbs_total.diff",
+    "bprs_unus.diff"
 )
 surrogate_col_indicators <- paste0(surrogate_cols, ".observed")
 # create missing indicators and impute zeros for surrogate columns
@@ -144,11 +145,7 @@ arrow::write_parquet(df, file.path(data_dir, "analysis_2091.parquet"))
 
 exposure.formula <- as.formula("study_condition ~ 1")
 
-x_cols <- c(
-    "interview_age",
-    "pt_edu_years",
-    "sex"
-)
+x_cols <- c("interview_age", "pt_edu_years", "sex")
 
 is.not.na <- function(x) !is.na(x)
 
@@ -174,18 +171,20 @@ estimate <- function(study_id, method) {
         outcome.family = "gaussian",
         outcome.indicator = is.not.na(df[[outcome_col]]),
         sample.indicator = sample.indicator,
-        # surrogate.indicator = df$any_surrogate_observed,
+        surrogate.indicator = df$any_surrogate_observed,
         data = df,
         method = method
     )
 }
 
-allowed_methods <- c(
-    "RA-surrogate-pooled",
-    "RA-surrogate-unpooled",
-    "RA-outcome"
+# Run analysis and save plots
+
+method_labels <- c(
+    "RA-surrogate-pooled" = "Surrogate with pooling",
+    "RA-surrogate-unpooled" = "Surrogates without pooling",
+    "RA-outcome" = "No surrogates"
 )
-inputs <- expand.grid(study = studies_of_interest, method = allowed_methods)
+inputs <- expand.grid(study = studies_of_interest, method = names(method_labels))
 
 results <- apply(inputs, 1, function(row) {
     study_id <- row[[1]]
@@ -196,5 +195,47 @@ results <- apply(inputs, 1, function(row) {
 
 inputs["estimate"] <- sapply(results, function(res) res$coefs[1])
 inputs["std.error"] <- sapply(results, function(res) res$std.err[1])
-
+study_names <- c(
+    "5693" = "Bell et al. (2008)",
+    "8134" = "Wykes et al. (2007b)",
+    "9212" = "Wykes et al. (2007a)",
+    "4155" = "Wykes et al. (1999)"
+)
+inputs["study"] <- study_names[as.character(inputs$study)]
+inputs["study"] <- factor(inputs$study, levels = study_names)
+inputs["method"] <- method_labels[as.character(inputs$method)]
+inputs["method"] <- factor(inputs$method, levels = method_labels)
+inputs <- inputs |>
+    mutate(
+        ci_low = estimate - 1.96 * std.error,
+        ci_high = estimate + 1.96 * std.error,
+    )
 print(inputs)
+
+# forest plot
+plt <- ggplot(inputs, aes(x = estimate, y = study, shape = method)) +
+    geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
+    geom_point(position = position_dodge(width = 0.4), size = 2) +
+    geom_errorbarh(
+        aes(xmin = ci_low, xmax = ci_high),
+        position = position_dodge(width = 0.4),
+        height = 0.25,
+        size = 0.5
+    ) +
+    labs(
+        x = "Estimated Study ATE (95% CI)",
+        y = "Study",
+        shape = "Estimator"
+    ) +
+    scale_shape(guide = guide_legend(reverse = TRUE)) +
+    theme_minimal() +
+    theme(panel.grid.major.y = element_blank())
+
+ggsave(
+    filename = file.path(data_dir, "doctrs_tmta_without_exclusions.pdf"),
+    plot = plt,
+    width = 8,
+    height = 4,
+    units = "in",
+    dpi = 300
+)
