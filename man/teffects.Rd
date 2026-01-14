@@ -13,6 +13,7 @@ teffects(
   sample.indicator,
   outcome.indicator,
   surrogate.indicator,
+  surrogate.indicator.cols,
   method = "RA-outcome",
   outcome.family = "gaussian",
   treatment.effect = "ATE",
@@ -36,6 +37,9 @@ These are required to have surrogates when surrogate variables are used.}
 \item{outcome.indicator}{A logical vector indicating observations for which the outcome is observed.}
 
 \item{surrogate.indicator}{A logical vector indicating observations for which the surrogate is observed (optional).}
+
+\item{surrogate.indicator.cols}{A named list containg two elements: "column" and "indicator".
+These specify surrogate columns and their corresponding indicator columns in the data.}
 
 \item{method}{The method to use for estimation, either "RA-surrogate-pooled", "RA-surrogate-unpooled", or "RA-outcome".}
 

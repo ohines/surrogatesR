@@ -8,6 +8,10 @@ Description: Estimate average treatement effects using Generalized Linear Models
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
+Imports:
+  rlang,
+  dplyr,
+  stats
 Suggests:
   testthat
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3

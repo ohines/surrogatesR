@@ -1,217 +1,314 @@
-safe_xtx_inv <- function(qr) {
-    # Compute (X'WX)^-1 from the QR decomposition of X
-    # If some columns of X are zero, then return a partial inverse
-    # with zeros in the problematic entries
-    non_zero <- colMeans(qr) != 0
-    if (all(non_zero)) {
-        return(chol2inv(qr))
-    }
-
-    d <- length(non_zero)
-    non_zero_cols <- which(non_zero)
-    inv <- chol2inv(qr[, non_zero_cols])
-    out <- matrix(0, ncol = d, nrow = d)
-    out[non_zero_cols, non_zero_cols] <- inv
-    out
-}
-
+#' @title Augment and Regress
+#' @description This function augments the data with indicator columns and fits a regression model for each pattern of indicators.
+#' @param formula A formula specifying the model to be fitted.
+#' @param family A family object specifying the error distribution and link function to be used in the model.
+#' @param data A data frame containing the variables specified in the formula.
+#' @param indicator_columns A data frame containing columns and their corresponding indicator names.
+#' @param weights Optional observation weights.
+#' @return A list containing the fitted models and the patterns of indicators.
 #' @export
-safe_glm_predict <- function(object, newdata = NULL) {
-    # GLM prediction that ignores NA coefficients
-    non_na_coefs <- which(!is.na(object$coefficients))
-    newdata[, non_na_coefs] %*% object$coefficients[non_na_coefs]
-}
-
-#' @export
-score <- function(x, object, non_zero_x = NULL) {
-    # Compute GLM Score: X * W * (Y - mu)
-    # Account for possible rows with zero weight fitting by returning 0
-    if (is.null(non_zero_x)) {
-        x_obj <- x
-    } else {
-        x_obj <- x[non_zero_x, ]
-    }
-    out <- (x_obj * object$prior.weights * (object$y - object$fitted.values))
-
-    if (is.null(non_zero_x)) {
-        return(out)
-    }
-
-    full_out <- matrix(0, nrow = NROW(x), ncol = NCOL(x))
-    full_out[non_zero_x, ] <- out
-    full_out
-}
-
-#' @export
-influence_glm <- function(object, x = object$x, non_zero_x = NULL) {
-    xtx_inv <- NROW(x) * safe_xtx_inv(object$qr$qr)
-    score(x, object, non_zero_x) %*% xtx_inv
-}
-
-#' @export
-influence_glm_two_stage <- function(
-    object1,
-    object2,
-    x1 = object1$x1,
-    x2 = object2$x2,
-    non_zero_x1 = NULL,
-    non_zero_x2 = NULL
+augment_and_regress <- function(
+    formula,
+    family,
+    data,
+    indicator_columns,
+    weights = NULL
 ) {
-    n <- NROW(x1)
+    # Reset the formula environment to avoid scoping issues
+    environment(formula) <- rlang::current_env()
+    n_obs <- nrow(data)
 
-    # two stage regression where object 2 is fitted on predictions from object 1
-    # returns influence function for coefficients of object 2
-    m1 <- score(x1, object1, non_zero_x1)
-    m2 <- score(x2, object2, non_zero_x2)
-
-    x1_t_x1_inv <- n * safe_xtx_inv(object1$qr$qr)
-    x2_t_x2_inv <- n * safe_xtx_inv(object2$qr$qr)
-
-    linear_predictor1 <- safe_glm_predict(object1, x1)
-    d_mu_d_eta1 <- object1$family$mu.eta(linear_predictor1)
-
-    if (!is.null(non_zero_x2)) {
-        prior_weight2 <- rep(0, length(non_zero_x2))
-        prior_weight2[non_zero_x2] <- object2$prior.weights
-    } else {
-        prior_weight2 <- object2$prior.weights
+    if (is.null(weights)) {
+        weights <- rep(1, n_obs)
     }
 
-    wt <- d_mu_d_eta1 * prior_weight2
-    wt_non_zero <- wt > 0
-    x1_t_x2 <- crossprod(
-        x1[wt_non_zero, ],
-        x2[wt_non_zero, ] * wt[wt_non_zero]
-    ) /
-        n
-    (m2 %*% x2_t_x2_inv) + (m1 %*% (x1_t_x1_inv %*% x1_t_x2 %*% x2_t_x2_inv))
+    n_cols <- length(indicator_columns$column)
+    masking_patterns <- expand.grid(rep(list(c(0, 1)), n_cols))
+    colnames(masking_patterns) <- indicator_columns$indicator
+    n_patterns <- nrow(masking_patterns)
+
+    results <- list(
+        models = vector("list", n_patterns),
+        patterns = masking_patterns
+    )
+
+    # Loop over each masking pattern to augment data and fit a GLM
+    for (i in seq_len(n_patterns)) {
+        data_aug <- data
+        pattern_weights <- rep(1, n_obs)
+
+        for (j in seq_len(n_cols)) {
+            col_name <- indicator_columns$column[[j]]
+            ind_name <- indicator_columns$indicator[[j]]
+
+            if (masking_patterns[i, j] == 1) {
+                pattern_weights <- ifelse(
+                    data_aug[[ind_name]] == 1,
+                    pattern_weights,
+                    0
+                )
+            }
+
+            if (masking_patterns[i, j] == 0) {
+                data_aug[[col_name]] <- 0
+                data_aug[[ind_name]] <- 0
+            }
+        }
+
+        regression_weights <- ifelse(pattern_weights == 1, weights, 0)
+        if (all(regression_weights == 0)) {
+            # No data for this pattern, create a dummy model
+            results$models[[i]] <- NULL
+            next
+        }
+
+        results$models[[i]] <- stats::glm(
+            formula,
+            family = family,
+            data = data_aug,
+            weights = ifelse(pattern_weights == 1, weights, 0),
+            x = TRUE
+        )
+    }
+
+    # prune empty models and patterns
+    model_idx <- which(!sapply(results$models, is.null))
+    results$models <- results$models[model_idx]
+    results$patterns <- results$patterns[model_idx, , drop = FALSE]
+
+    results
 }
 
+
+#' @title Fitted Values
+#' @description This function computes fitted values from the models obtained from augment_and_regress.
+#' @param data A data frame containing the original data.
+#' @param results A list containing the models and patterns from augment_and_regress.
+#' @return A data frame with fitted values and model indices.
 #' @export
-fit_outcome_model <- function(y, X, family, weights) {
-    weights_non_zero <- weights > 0
-    model <- stats::glm.fit(
-        X[weights_non_zero, ],
-        y[weights_non_zero],
+fitted_values <- function(data, results) {
+    if ("model_number" %in% colnames(data)) {
+        stop(
+            "data already contains 'model_number' column. Please remove it first."
+        )
+    }
+    if ("idx" %in% colnames(data)) {
+        stop("data already contains 'idx' column. Please remove it first.")
+    }
+
+    get_fits <- function(model_number) {
+        model <- results$models[[model_number]]
+        dplyr::tibble(
+            row.names = NULL,
+            idx = seq_along(model$fitted.values),
+            model_number = model_number,
+            fitted.values = model$fitted.values,
+            linear.predictor = model$linear.predictor,
+        )
+    }
+
+    df_results <- seq_along(results$models) |> lapply(get_fits) |> dplyr::bind_rows()
+
+    key <- c("idx", "model_number")
+    indicators <- colnames(results$patterns)
+
+    data |>
+        dplyr::select(dplyr::all_of(indicators)) |>
+        dplyr::mutate(idx = dplyr::row_number()) |>
+        dplyr::left_join(
+            results$patterns |> dplyr::mutate(model_number = dplyr::row_number()),
+            by = indicators
+        ) |>
+        dplyr::select(dplyr::all_of(key)) |>
+        dplyr::left_join(df_results, by = key)
+}
+
+
+#' @title Influence for GLM
+#' @description This function calculates influence functions for a generalized linear model.
+#' @param model A fitted GLM object, fitted with x=True.
+#' @return A list containing influence function values and other relevant information.
+#' @export
+influence_glm <- function(model) {
+    # Use pivot like in summary.glm
+    # https://github.com/SurajGupta/r-source/blob/a28e609e72ed7c47f6ddfbb86c85279a0750f0b7/src/library/stats/R/glm.R#L666C21-L666C52
+    n <- NROW(model$y)
+    p <- model$rank
+    p1 <- 1L:p
+
+    if (is.list(model$x)) {
+        stop(
+            "Model x is a list, cannot compute influence. Make sure to set x=TRUE when fitting the model."
+        )
+    }
+
+    x <- model$x[, model$qr$pivot[p1], drop = FALSE]
+
+    m <- x * model$prior.weights * (model$y - model$fitted.values)
+    xtx_inv <- n * chol2inv(model$qr$qr[p1, p1, drop = FALSE])
+    influence <- m %*% xtx_inv
+
+    colnames(influence) <- colnames(x)
+    colnames(xtx_inv) <- rownames(xtx_inv) <- colnames(x)
+
+    list(influence = influence, x = x, xtx_inv = xtx_inv, scores = m)
+}
+
+
+#' @title Influence for Two-Stage Models
+#' @description This function calculates influence functions for two-stage models using the fitted outcomes from the first stage.
+#' @param model A fitted GLM object from the second stage.
+#' @param results A list containing models from the first stage.
+#' @param outcomes A data frame of fitted values from the first stage.
+#' @param data A data frame containing the original data.
+#' @return A list containing influence functions values for the two-stage model.
+#' @export
+influence_two_stage <- function(model, results, outcomes = NULL, data = NULL) {
+    # Model is obtained by regressing the predicted outcomes from stage 1
+    # Stage 1 outcomes are the fitted values from augment_and_regress
+    # These can be passed via the outcomes argument or computed using data
+
+    # Influence function as if outcomes were known
+    base_if <- influence_glm(model)
+
+    if (is.null(outcomes)) {
+        if (is.null(data)) {
+            stop("Either outcomes or data must be provided")
+        }
+        outcomes <- fitted_values(data, results)
+    }
+
+    dlink <- model$family$mu.eta
+    wt <- dlink(outcomes$linear.predictor) * model$prior.weights
+    n <- NROW(model$y)
+
+    get_correction <- function(model_number) {
+        model <- results$models[[model_number]]
+        active <- outcomes$model_number == model_number
+
+        first_stage_if <- influence_glm(model)
+        x1 <- first_stage_if$x
+        x2 <- base_if$x
+
+        x1_t_x2 <- crossprod(x1, x2 * (wt * active)) / n
+
+        first_stage_if$influence %*% (x1_t_x2 %*% base_if$xtx_inv)
+    }
+
+    corrections <- seq_along(results$models) |> lapply(get_correction)
+    influence <- Reduce(`+`, corrections, base_if$influence)
+
+    colnames(influence) <- colnames(base_if$influence)
+
+    list(influence = influence, base_influence = base_if$influence)
+}
+
+
+#' @title Fit Outcome Model
+#' @description This function fits a generalized linear model for the outcome variable.
+#' @param formula A formula specifying the model to be fitted.
+#' @param family A family object specifying the error distribution and link function.
+#' @param data A data frame containing the variables specified in the formula.
+#' @param weights Optional observation weights.
+#' @return A list containing fitted values, derivatives, and influence function values.
+#' @export
+fit_outcome_model <- function(formula, family, data, weights) {
+    # Reset the formula environment to avoid scoping issues
+    environment(formula) <- rlang::current_env()
+
+    model <- stats::glm(
+        formula,
         family = family,
-        weights = weights[weights_non_zero]
+        data = data,
+        weights = weights,
+        x = TRUE
     )
-    linear_predictor <- safe_glm_predict(model, X)
-    preds <- family$linkinv(linear_predictor)
-    d_mu_d_eta <- family$mu.eta(linear_predictor)
+
+    dlink <- family$mu.eta # derivative of mean wrt to linear predictor
     list(
-        fitted.values = preds,
-        d_mu_d_eta = d_mu_d_eta,
-        coef_influences = influence_glm(model, X, weights_non_zero)
+        fitted.values = model$fitted.values,
+        d_mu_d_eta = dlink(model$linear.predictor),
+        coef_influences = influence_glm(model)$influence,
+        x = model$x
     )
 }
 
+
+#' @title Fit Outcome Model Two-Stage
+#' @description This function fits a two-stage model using a surrogate variable and an outcome variable.
+#' @param surrogate_formula A formula for the surrogate model.
+#' @param outcome_formula A formula for the outcome model.
+#' @param family A family object specifying the error distribution and link function.
+#' @param data A data frame containing the variables specified in the formulas.
+#' @param indicator_columns A data frame containing columns and their corresponding indicator names.
+#' @param surrogate_weights Optional weights for the surrogate model.
+#' @param outcome_weights Optional weights for the outcome model.
+#' @return A list containing fitted values, derivatives, and influence measures for the two-stage model.
 #' @export
 fit_outcome_model_two_stage <- function(
-    y,
-    X1,
-    X2,
+    surrogate_formula,
+    outcome_formula,
     family,
-    weights1 = NULL,
-    weights2 = NULL
+    data,
+    indicator_columns,
+    surrogate_weights = NULL,
+    outcome_weights = NULL
 ) {
-    weights1_non_zero <- weights1 > 0
-    model1 <- stats::glm.fit(
-        X1[weights1_non_zero, ],
-        y[weights1_non_zero],
+    # Two stage fitting:
+    # Stage 1 (Surrogate model): Model for each surrogate pattern
+    # Stage 2 (Outcome model): Model for outcome using predictions from stage 1
+
+    # Reset the formula environments to avoid scoping issues
+    environment(surrogate_formula) <- rlang::current_env()
+    environment(outcome_formula) <- rlang::current_env()
+
+    # First stage models using surrogates
+    surrogate_models <- augment_and_regress(
+        formula = surrogate_formula,
         family = family,
-        weights = weights1[weights1_non_zero]
+        data = data,
+        indicator_columns = indicator_columns,
+        weights = surrogate_weights
     )
 
-    linear_predictor1 <- safe_glm_predict(model1, newdata = X1)
-    preds1 <- family$linkinv(linear_predictor1)
-
-    weights2_non_zero <- weights2 > 0 & weights1_non_zero
-    model2 <- stats::glm.fit(
-        X2[weights2_non_zero, ],
-        preds1[weights2_non_zero],
-        family = family,
-        weights = weights2[weights2_non_zero]
-    )
-    linear_predictor2 <- safe_glm_predict(model2, X2)
-    preds2 <- family$linkinv(linear_predictor2)
-    d_mu_d_eta <- family$mu.eta(linear_predictor2)
-
-    list(
-        fitted.values = preds2,
-        d_mu_d_eta = d_mu_d_eta,
-        coef_influences = influence_glm_two_stage(
-            model1,
-            model2,
-            X1,
-            X2,
-            weights1_non_zero,
-            weights2_non_zero
+    outcomes <- fitted_values(data, surrogate_models)
+    if ("predicted__outcome__" %in% colnames(data)) {
+        stop(
+            "data already contains 'predicted__outcome__' column. Please remove it first."
         )
+    }
+    data$predicted__outcome__ <- outcomes$fitted.values
+    outcome_formula <- update(outcome_formula, predicted__outcome__ ~ .)
+
+    model <- stats::glm(
+        outcome_formula,
+        family = family,
+        data = data,
+        x = TRUE,
+        weights = outcome_weights
+    )
+
+    influences <- influence_two_stage(model, surrogate_models, outcomes)
+
+    dlink <- family$mu.eta # derivative of mean wrt to linear predictor
+    list(
+        fitted.values = model$fitted.values,
+        d_mu_d_eta = dlink(model$linear.predictor),
+        coef_influences = influences$influence,
+        x = model$x
     )
 }
 
-# First stage: fit y ~ Xt
-# Second stage: fit preds ~ Xy
-# or just fit y ~ Xy if Xt is NULL
+
+#' @title Combine Method for Regression Adjustment
+#' @description This function combines results from two outcome models to estimate treatment effects.
+#' @param outcome0_model A fitted model for the control group.
+#' @param outcome1_model A fitted model for the treatment group.
+#' @param weights Optional observation weights.
+#' @return A list containing estimated treatment effects and standard errors.
 #' @export
-fit_outcome_models <- function(
-    y,
-    a,
-    Xy,
-    Xt = NULL,
-    family = gaussian(),
-    weights_y = NULL,
-    weights_t = NULL
-) {
-    if (!is.null(weights_y) && any(weights_y < 0)) {
-        stop("negative weights not allowed")
-    }
-    if (is.null(weights_y)) {
-        y_wt1 <- a
-        y_wt0 <- 1 - a
-    } else {
-        y_wt1 <- weights_y * a
-        y_wt0 <- weights_y * (1 - a)
-    }
-    if (sum(y_wt1) == 0) {
-        stop("No outcome observations with treatment 1")
-    }
-    if (sum(y_wt0) == 0) {
-        stop("No outcome observations with treatment 0")
-    }
-
-    if (is.null(Xt)) {
-        mod1 <- fit_outcome_model(y, Xy, family, y_wt1)
-        mod0 <- fit_outcome_model(y, Xy, family, y_wt0)
-        return(list(outcome1_model = mod1, outcome0_model = mod0))
-    }
-
-    # Xt is not NULL, so we fit two-stage models
-    if (!is.null(weights_t) && any(weights_t < 0)) {
-        stop("negative weights not allowed")
-    }
-    if (is.null(weights_t)) {
-        t_wt1 <- a
-        t_wt0 <- 1 - a
-    } else {
-        t_wt1 <- weights_t * a
-        t_wt0 <- weights_t * (1 - a)
-    }
-    if (sum(t_wt1) == 0) {
-        stop("No surrogate observations with treatment 1")
-    }
-    if (sum(t_wt0) == 0) {
-        stop("No surrogate observations with treatment 0")
-    }
-
-    mod1 <- fit_outcome_model_two_stage(y, Xt, Xy, family, t_wt1, y_wt1)
-    mod0 <- fit_outcome_model_two_stage(y, Xt, Xy, family, t_wt0, y_wt0)
-    list(outcome1_model = mod1, outcome0_model = mod0)
-}
-
-#' @export
-combine_ra <- function(X, outcome0_model, outcome1_model, weights = NULL) {
+combine_regression_adjustment <- function(outcome0_model, outcome1_model, weights = NULL) {
+    X <- outcome0_model$x # design matrix is the same for both models
     N <- NROW(X)
     if (!is.null(weights) && any(weights < 0)) {
         stop("negative weights not allowed")
@@ -251,17 +348,6 @@ combine_ra <- function(X, outcome0_model, outcome1_model, weights = NULL) {
     out
 }
 
-#' @export
-fit_ra <- function(y, a, X, X2 = NULL, family = gaussian(), weights = NULL) {
-    outcome_models <- fit_outcome_models(y, a, X, X2, family, weights)
-    combine_ra(
-        X,
-        outcome_models$outcome0_model,
-        outcome_models$outcome1_model,
-        weights
-    )
-}
-
 # outcome.model is a model for Y~X
 # surrogate.model is an optional first stage model for Y~T+X
 #'
@@ -279,6 +365,8 @@ fit_ra <- function(y, a, X, X2 = NULL, family = gaussian(), weights = NULL) {
 #' These are required to have surrogates when surrogate variables are used.
 #' @param outcome.indicator A logical vector indicating observations for which the outcome is observed.
 #' @param surrogate.indicator A logical vector indicating observations for which the surrogate is observed (optional).
+#' @param surrogate.indicator.cols A named list containg two elements: "column" and "indicator".
+#' These specify surrogate columns and their corresponding indicator columns in the data.
 #' @param method The method to use for estimation, either "RA-surrogate-pooled", "RA-surrogate-unpooled", or "RA-outcome".
 #' @param outcome.family The family of the outcome variable, default is "gaussian".
 #' @param treatment.effect The type of treatment effect to estimate, default is "ATE".
@@ -294,55 +382,70 @@ teffects <- function(
     sample.indicator,
     outcome.indicator,
     surrogate.indicator,
+    surrogate.indicator.cols,
     method = "RA-outcome",
     outcome.family = "gaussian",
     treatment.effect = "ATE",
     ...
 ) {
-    mf <- match.call(expand.dots = FALSE)
+    if (missing(data)) {
+        stop("data must be specified")
+    }
+    n_obs <- nrow(data)
 
-    if (is.null(mf[["exposure.formula"]])) {
+    if (missing(exposure.formula)) {
         stop("exposure.formula must be specified")
     }
-    if (is.null(mf[["outcome.formula"]])) {
+    if (missing(outcome.formula)) {
         stop("outcome.formula must be specified")
     }
 
-    # Use model.frame to extract required data in the parent frame
-    frame_call <- list(quote(stats::model.frame))
-    frame_call$formula <- mf[["exposure.formula"]]
-    frame_call$data <- mf[["data"]]
-    frame_call$weights <- mf[["weights"]]
-    frame_call$drop.unused.levels <- TRUE
-    frame_call$na.action <- stats::na.pass
-    frame <- eval(as.call(frame_call), parent.frame())
-    A <- stats::model.response(frame, "any")
-    weights <- as.vector(stats::model.weights(frame))
-    Xa <- stats::model.matrix(attr(frame, "terms"), frame)
-
-    frame_call$formula <- ~1
-    frame_call$weights <- mf[["sample.indicator"]]
-    frame <- eval(as.call(frame_call), parent.frame())
-    sample.indicator <- stats::model.weights(frame)
-
-    frame_call$formula <- mf[["outcome.formula"]]
-    frame_call$weights <- mf[["outcome.indicator"]]
-    frame <- eval(as.call(frame_call), parent.frame())
-    outcome.indicator <- stats::model.weights(frame)
-    Xy <- stats::model.matrix(attr(frame, "terms"), frame)
-
-    if (is.null(mf[["surrogate.formula"]])) {
-        Xt <- NULL
-        surrogate.indicator <- NULL
-        Y <- stats::model.response(frame, "any")
-    } else {
-        frame_call$formula <- mf[["surrogate.formula"]]
-        frame_call$weights <- mf[["surrogate.indicator"]]
-        frame <- eval(as.call(frame_call), parent.frame())
-        surrogate.indicator <- stats::model.weights(frame)
-        Xt <- stats::model.matrix(attr(frame, "terms"), frame)
-        Y <- stats::model.response(frame, "any")
+    if (missing(weights)) {
+        weights <- rep(1, n_obs)
+    } else if (is.numeric(weights) && any(weights < 0)) {
+        stop("negative weights not allowed")
+    } else if (length(weights) != n_obs) {
+        stop("weights have incorrect length")
     }
+
+    if (missing(sample.indicator)) {
+        sample.indicator <- rep(TRUE, n_obs)
+    } else if (length(sample.indicator) != n_obs) {
+        stop("sample.indicator has incorrect length")
+    }
+
+    if (missing(outcome.indicator)) {
+        outcome.indicator <- rep(TRUE, n_obs)
+    } else if (length(outcome.indicator) != n_obs) {
+        stop("outcome.indicator has incorrect length")
+    }
+
+    if (missing(surrogate.indicator)) {
+        surrogate.indicator <- rep(TRUE, n_obs)
+    } else if (length(surrogate.indicator) != n_obs) {
+        stop("surrogate.indicator has incorrect length")
+    }
+
+    if (missing(surrogate.indicator.cols)) {
+        surrogate.indicator.cols <- list(
+            column = character(0),
+            indicator = character(0)
+        )
+    }
+
+    outcome.indicator <- as.logical(outcome.indicator)
+    surrogate.indicator <- as.logical(surrogate.indicator)
+    sample.indicator <- as.logical(sample.indicator)
+
+    # Reset the formula environments to avoid scoping issues
+    environment(exposure.formula) <- rlang::current_env()
+
+    exposure_frame <- stats::model.frame(
+        exposure.formula,
+        data = data,
+        drop.unused.levels = TRUE
+    )
+    exposure <- stats::model.response(exposure_frame, "any")
 
     if (is.character(outcome.family)) {
         outcome.family <- get(
@@ -360,71 +463,75 @@ teffects <- function(
         stop("'family' not recognized")
     }
 
-    if (is.null(weights)) {
-        weights <- rep(1, NROW(Y))
-    } else if (is.numeric(weights) && any(weights < 0)) {
-        stop("negative weights not allowed")
-    }
-    if (is.null(outcome.indicator)) {
-        outcome.indicator <- !is.na(Y)
-    }
-    if (is.null(surrogate.indicator)) {
-        surrogate.indicator <- rep(TRUE, NROW(Y))
-    }
-    if (is.null(sample.indicator)) {
-        sample.indicator <- rep(TRUE, NROW(Y))
-    }
-    outcome.indicator <- as.logical(outcome.indicator)
-    surrogate.indicator <- as.logical(surrogate.indicator)
-    sample.indicator <- as.logical(sample.indicator)
-
-    if (method %in% c("RA-surrogate-pooled", "RA-surrogate-unpooled")) {
-        if (method == "RA-surrogate-pooled") {
-            # second stage regression uses all observations with surrogates
-            weights_y <- ifelse(surrogate.indicator, weights, 0)
-        } else {
-            # second stage regression uses only observations in the sample
-            weights_y <- ifelse(sample.indicator, weights, 0)
-        }
-        outcome_models <- fit_outcome_models(
-            Y,
-            A,
-            Xy,
-            Xt,
+    ra_outcome <- function(regression_indicator) {
+        # Single stage regression
+        weights_y <- ifelse(regression_indicator, weights, 0)
+        model0 <- fit_outcome_model(
+            outcome.formula,
             family = Ofam,
-            weights_y = weights_y,
-            weights_t = ifelse(
-                surrogate.indicator & outcome.indicator,
-                weights,
-                0
-            )
+            data = data,
+            weights = ifelse(exposure, 0, weights_y)
         )
-        output <- combine_ra(
-            Xy,
-            outcome_models$outcome0_model,
-            outcome_models$outcome1_model,
+        model1 <- fit_outcome_model(
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            weights = ifelse(exposure, weights_y, 0)
+        )
+        combine_regression_adjustment(
+            model0,
+            model1,
             weights = ifelse(sample.indicator, weights, 0)
+        )
+    }
+
+    ra_surrogate <- function(first_stage_indicator, second_stage_indicator) {
+        # Two stage regression
+        weights_t <- ifelse(first_stage_indicator, weights, 0)
+        weights_y <- ifelse(second_stage_indicator, weights, 0)
+        model0 <- fit_outcome_model_two_stage(
+            surrogate.formula,
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            indicator_columns = surrogate.indicator.cols,
+            surrogate_weights = ifelse(exposure, 0, weights_t),
+            outcome_weights = ifelse(exposure, 0, weights_y)
+        )
+        model1 <- fit_outcome_model_two_stage(
+            surrogate.formula,
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            indicator_columns = surrogate.indicator.cols,
+            surrogate_weights = ifelse(exposure, weights_t, 0),
+            outcome_weights = ifelse(exposure, weights_y, 0)
+        )
+        combine_regression_adjustment(
+            model0,
+            model1,
+            weights = ifelse(sample.indicator, weights, 0)
+        )
+    }
+
+    if (method == "RA-surrogate-pooled") {
+        output <- ra_surrogate(
+            first_stage_indicator = outcome.indicator, # & surrogate.indicator,
+            second_stage_indicator = surrogate.indicator
+        )
+    } else if (method == "RA-surrogate-unpooled") {
+        output <- ra_surrogate(
+            first_stage_indicator = outcome.indicator, # & surrogate.indicator,
+            second_stage_indicator = sample.indicator & surrogate.indicator
         )
     } else if (method == "RA-outcome") {
-        outcome_models <- fit_outcome_models(
-            Y,
-            A,
-            Xy,
-            family = Ofam,
-            weights_y = ifelse(outcome.indicator, weights, 0),
-        )
-        output <- combine_ra(
-            Xy,
-            outcome_models$outcome0_model,
-            outcome_models$outcome1_model,
-            weights = ifelse(sample.indicator, weights, 0)
-        )
+        output <- ra_outcome(outcome.indicator)
     } else {
         stop("Method not recognized")
     }
 
     output$Method <- method
-    output$call <- mf
+    output$call <- match.call(expand.dots = FALSE)
     output$exposure.family <- "none"
     output$outcome.family <- ofam
     class(output) <- "teffect"
