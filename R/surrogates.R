@@ -278,7 +278,7 @@ fit_outcome_model_two_stage <- function(
         )
     }
     data$predicted__outcome__ <- outcomes$fitted.values
-    outcome_formula <- update(outcome_formula, predicted__outcome__ ~ .)
+    outcome_formula <- stats::update(outcome_formula, predicted__outcome__ ~ .)
 
     model <- stats::glm(
         outcome_formula,

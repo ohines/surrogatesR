@@ -4,3 +4,4 @@
 ^paper/*
 ^results/*
 ^target/*
+^air.toml
