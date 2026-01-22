@@ -1,6 +1,6 @@
 library(dplyr)
 library(ggplot2)
-source("R/surrogates.R")
+library(surrogatesR)
 
 data_dir <- "target"
 df_joint_2091 <- arrow::read_parquet(file.path(data_dir, "joint_2091.parquet"))
@@ -70,18 +70,18 @@ df <- df_joint_2091 |>
 # 4155 5693 6632 7926 8134 9212 9479
 #   35   57    0    0   18   78    0
 
-raw_complete_case_diff <- mean(df$tmta_comp_raw.diff, na.rm = TRUE)
-treated_complete_case_diff <- weighted.mean(
-    df$tmta_comp_raw.diff,
-    df$study_condition,
-    na.rm = TRUE
-)
-control_complete_case_diff <- weighted.mean(
-    df$tmta_comp_raw.diff,
-    1 - df$study_condition,
-    na.rm = TRUE
-)
-raw_treatment_effect <- treated_complete_case_diff - control_complete_case_diff
+# raw_complete_case_diff <- mean(df$tmta_comp_raw.diff, na.rm = TRUE)
+# treated_complete_case_diff <- weighted.mean(
+#     df$tmta_comp_raw.diff,
+#     df$study_condition,
+#     na.rm = TRUE
+# )
+# control_complete_case_diff <- weighted.mean(
+#     df$tmta_comp_raw.diff,
+#     1 - df$study_condition,
+#     na.rm = TRUE
+# )
+# raw_treatment_effect <- treated_complete_case_diff - control_complete_case_diff
 
 
 # Plot missing data patterns for baseline and follow-up variables
@@ -125,7 +125,7 @@ plt_missing <- function(cols, label) {
     title <- paste0("Missing Data Patterns for ", label)
     df |>
         select(all_of(c("study_id", cols))) |>
-        naniar::gg_miss_fct(study_id) +  # nolint: object_usage_linter
+        naniar::gg_miss_fct(study_id) + # nolint: object_usage_linter
         labs(title = title) +
         theme_minimal()
 }
@@ -204,13 +204,13 @@ surrogate.indicator.cols <- list(
     indicator = surrogate_col_indicators
 )
 
+
 estimate <- function(study_id, method, data) {
     sample.indicator <- data$study_id == study_id
     outcome.indicator <- data[[outcome_col_indicator]]
     surrogate.indicator <- data[["any_surrogate_observed"]]
 
-    # surrogatesR::
-    teffects(
+    surrogatesR::teffects(
         exposure.formula = exposure.formula,
         outcome.formula = outcome.formula,
         surrogate.formula = surrogate.formula,
@@ -223,6 +223,7 @@ estimate <- function(study_id, method, data) {
         method = method
     )
 }
+
 
 # Run analysis and save plots
 study_names <- c(
@@ -237,30 +238,37 @@ method_labels <- c(
     "RA-outcome" = "No surrogates"
 )
 inputs <- expand.grid(
-    study = studies_of_interest,
+    study = names(study_names),
     method = names(method_labels)
 )
 
-results <- inputs |>
-    apply(1, function(row) {
-        estimate(study_id = row[[1]], method = row[[2]], data = df)
-    })
 
-inputs["estimate"] <- results |> sapply(function(res) res$coefs[1])
-inputs["std.error"] <- results |> sapply(function(res) res$std.err[1])
-inputs["study"] <- study_names[as.character(inputs$study)]
-inputs["study"] <- factor(inputs$study, levels = study_names)
-inputs["method"] <- method_labels[as.character(inputs$method)]
-inputs["method"] <- factor(inputs$method, levels = method_labels)
-inputs <- inputs |>
-    mutate(
-        ci_low = estimate - 1.959964 * std.error,
-        ci_high = estimate + 1.959964 * std.error,
-    )
-print(inputs)
+get_results <- function(data, inputs) {
+    results <- inputs |>
+        apply(1, function(row) {
+            estimate(study_id = row[[1]], method = row[[2]], data = data)
+        })
+    output <- inputs
+    output["estimate"] <- results |> sapply(function(res) res$coefs[1])
+    output["std.error"] <- results |> sapply(function(res) res$std.err[1])
+    output["study"] <- study_names[as.character(output$study)]
+    output["study"] <- factor(output$study, levels = study_names)
+    output["method"] <- method_labels[as.character(output$method)]
+    output["method"] <- factor(output$method, levels = method_labels)
+    output <- output |>
+        mutate(
+            ci_low = estimate - 1.959964 * std.error, # nolint: object_usage_linter
+            ci_high = estimate + 1.959964 * std.error,
+        )
+    output
+}
 
-# forest plot
-plt <- ggplot(inputs, aes(x = estimate, y = study, shape = method)) +
+
+results <- get_results(df, inputs)
+print(results)
+
+plt <- results |>
+    ggplot(aes(x = estimate, y = study, shape = method)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
     geom_point(position = position_dodge(width = 0.4), size = 2) +
     geom_errorbarh(
