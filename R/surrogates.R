@@ -22,22 +22,25 @@ augment_and_regress <- function(
         weights <- rep(1, n_obs)
     }
 
-    n_cols <- length(indicator_columns$column)
-    masking_patterns <- expand.grid(rep(list(c(0, 1)), n_cols))
-    colnames(masking_patterns) <- indicator_columns$indicator
-    n_patterns <- nrow(masking_patterns)
+    # We will use these models to generate surrogate predicted outcomes only for
+    # the patterns that are observed in the data.
+    # To avoid redundant computation, we select only these patterns.
+    masking_patterns <- data |>
+        dplyr::select(dplyr::all_of(unname(indicator_columns$indicator))) |>
+        dplyr::distinct() |>
+        data.frame()
 
     results <- list(
-        models = vector("list", n_patterns),
+        models = vector("list", nrow(masking_patterns)),
         patterns = masking_patterns
     )
 
     # Loop over each masking pattern to augment data and fit a GLM
-    for (i in seq_len(n_patterns)) {
+    for (i in seq_len(nrow(masking_patterns))) {
         data_aug <- data
         pattern_weights <- rep(1, n_obs)
 
-        for (j in seq_len(n_cols)) {
+        for (j in seq_len(ncol(masking_patterns))) {
             col_name <- indicator_columns$column[[j]]
             ind_name <- indicator_columns$indicator[[j]]
 
@@ -66,7 +69,8 @@ augment_and_regress <- function(
             formula,
             family = family,
             data = data_aug,
-            weights = ifelse(pattern_weights == 1, weights, 0),
+            weights = regression_weights,
+            na.action = stats::na.pass,
             x = TRUE
         )
     }
@@ -107,7 +111,9 @@ fitted_values <- function(data, results) {
         )
     }
 
-    df_results <- seq_along(results$models) |> lapply(get_fits) |> dplyr::bind_rows()
+    df_results <- seq_along(results$models) |>
+        lapply(get_fits) |>
+        dplyr::bind_rows()
 
     key <- c("idx", "model_number")
     indicators <- colnames(results$patterns)
@@ -116,7 +122,8 @@ fitted_values <- function(data, results) {
         dplyr::select(dplyr::all_of(indicators)) |>
         dplyr::mutate(idx = dplyr::row_number()) |>
         dplyr::left_join(
-            results$patterns |> dplyr::mutate(model_number = dplyr::row_number()),
+            results$patterns |>
+                dplyr::mutate(model_number = dplyr::row_number()),
             by = indicators
         ) |>
         dplyr::select(dplyr::all_of(key)) |>
@@ -221,6 +228,7 @@ fit_outcome_model <- function(formula, family, data, weights) {
         family = family,
         data = data,
         weights = weights,
+        na.action = stats::na.pass,
         x = TRUE
     )
 
@@ -262,6 +270,17 @@ fit_outcome_model_two_stage <- function(
     environment(surrogate_formula) <- rlang::current_env()
     environment(outcome_formula) <- rlang::current_env()
 
+    if (!is.null(outcome_weights)) {
+        if (sum(outcome_weights) == 0) {
+            stop("All outcome weights are zero")
+        }
+    }
+    if (!is.null(surrogate_weights)) {
+        if (sum(surrogate_weights) == 0) {
+            stop("All surrogate weights are zero")
+        }
+    }
+
     # First stage models using surrogates
     surrogate_models <- augment_and_regress(
         formula = surrogate_formula,
@@ -278,12 +297,16 @@ fit_outcome_model_two_stage <- function(
         )
     }
     data$predicted__outcome__ <- outcomes$fitted.values
-    outcome_formula <- stats::update.formula(outcome_formula, predicted__outcome__ ~ .)
+    outcome_formula <- stats::update.formula(
+        outcome_formula,
+        predicted__outcome__ ~ .
+    )
 
     model <- stats::glm(
         outcome_formula,
         family = family,
         data = data,
+        na.action = stats::na.pass,
         x = TRUE,
         weights = outcome_weights
     )
@@ -307,7 +330,11 @@ fit_outcome_model_two_stage <- function(
 #' @param weights Optional observation weights.
 #' @return A list containing estimated treatment effects and standard errors.
 #' @export
-combine_regression_adjustment <- function(outcome0_model, outcome1_model, weights = NULL) {
+combine_regression_adjustment <- function(
+    outcome0_model,
+    outcome1_model,
+    weights = NULL
+) {
     X <- outcome0_model$x # design matrix is the same for both models
     N <- NROW(X)
     if (!is.null(weights) && any(weights < 0)) {
