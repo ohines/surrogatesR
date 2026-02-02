@@ -207,7 +207,11 @@ influence_two_stage <- function(model, results, outcomes = NULL, data = NULL) {
 
     colnames(influence) <- colnames(base_if$influence)
 
-    list(influence = influence, base_influence = base_if$influence)
+    list(
+        influence = influence,
+        base_influence = base_if$influence,
+        x = base_if$x
+    )
 }
 
 
@@ -233,11 +237,13 @@ fit_outcome_model <- function(formula, family, data, weights) {
     )
 
     dlink <- family$mu.eta # derivative of mean wrt to linear predictor
+    influences <- influence_glm(model)
+
     list(
         fitted.values = model$fitted.values,
         d_mu_d_eta = dlink(model$linear.predictor),
-        coef_influences = influence_glm(model)$influence,
-        x = model$x
+        coef_influences = influences$influence,
+        x = influences$x
     )
 }
 
@@ -318,7 +324,7 @@ fit_outcome_model_two_stage <- function(
         fitted.values = model$fitted.values,
         d_mu_d_eta = dlink(model$linear.predictor),
         coef_influences = influences$influence,
-        x = model$x
+        x = influences$x
     )
 }
 
@@ -335,8 +341,7 @@ combine_regression_adjustment <- function(
     outcome1_model,
     weights = NULL
 ) {
-    X <- outcome0_model$x # design matrix is the same for both models
-    N <- NROW(X)
+    N <- NROW(outcome1_model$fitted.values) # N is the same for both models
     if (!is.null(weights) && any(weights < 0)) {
         stop("negative weights not allowed")
     }
@@ -352,8 +357,8 @@ combine_regression_adjustment <- function(
     Po1.mean <- sum(Po1 * wt)
     Po0.mean <- sum(Po0 * wt)
 
-    xbar1 <- (outcome1_model$d_mu_d_eta * wt) %*% X
-    xbar0 <- (outcome0_model$d_mu_d_eta * wt) %*% X
+    xbar1 <- (outcome1_model$d_mu_d_eta * wt) %*% outcome1_model$x
+    xbar0 <- (outcome0_model$d_mu_d_eta * wt) %*% outcome0_model$x
 
     if_beta1 <- outcome1_model$coef_influences
     if_beta0 <- outcome0_model$coef_influences
