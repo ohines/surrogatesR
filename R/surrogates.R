@@ -242,7 +242,7 @@ fit_outcome_model <- function(formula, family, data, weights) {
     list(
         fitted.values = model$fitted.values,
         d_mu_d_eta = dlink(model$linear.predictor),
-        coef_influences = influences$influence,
+        influence = influences$influence,
         x = influences$x
     )
 }
@@ -257,6 +257,7 @@ fit_outcome_model <- function(formula, family, data, weights) {
 #' @param indicator_columns A data frame containing columns and their corresponding indicator names.
 #' @param surrogate_weights Optional weights for the surrogate model.
 #' @param outcome_weights Optional weights for the outcome model.
+#' @param propogate_outcomes A logical indicating whether to propogate observed outcomes from stage one into the fitted values.
 #' @return A list containing fitted values, derivatives, and influence measures for the two-stage model.
 #' @export
 fit_outcome_model_two_stage <- function(
@@ -266,7 +267,8 @@ fit_outcome_model_two_stage <- function(
     data,
     indicator_columns,
     surrogate_weights = NULL,
-    outcome_weights = NULL
+    outcome_weights = NULL,
+    propogate_outcomes = FALSE
 ) {
     # Two stage fitting:
     # Stage 1 (Surrogate model): Model for each surrogate pattern
@@ -302,6 +304,27 @@ fit_outcome_model_two_stage <- function(
             "data already contains 'predicted__outcome__' column. Please remove it first."
         )
     }
+
+    if (propogate_outcomes) {
+        # Replace fitted values with observed outcomes where available
+        y_col <- all.vars(surrogate_formula)[attr(
+            terms(surrogate_formula),
+            "response"
+        )]
+        has_outcome <- surrogate_weights > 0
+
+        outcomes$fitted.values <- ifelse(
+            has_outcome,
+            data[[y_col]],
+            outcomes$fitted.values
+        )
+        outcomes$model_number <- ifelse(
+            has_outcome,
+            0,
+            outcomes$model_number
+        )
+    }
+
     data$predicted__outcome__ <- outcomes$fitted.values
     outcome_formula <- stats::update.formula(
         outcome_formula,
@@ -323,7 +346,7 @@ fit_outcome_model_two_stage <- function(
     list(
         fitted.values = model$fitted.values,
         d_mu_d_eta = dlink(model$linear.predictor),
-        coef_influences = influences$influence,
+        influence = influences$influence,
         x = influences$x
     )
 }
@@ -351,30 +374,28 @@ combine_regression_adjustment <- function(
         wt <- as.vector(weights) / sum(weights)
     }
 
-    Po1 <- outcome1_model$fitted.values
-    Po0 <- outcome0_model$fitted.values
+    potential_outcomes <- function(model) {
+        Po <- model$fitted.values
+        Po.mean <- sum(Po * wt)
+        xbar <- (model$d_mu_d_eta * wt) %*% model$x
+        influence <- (Po - Po.mean) * wt * N + tcrossprod(model$influence, xbar)
+        std.err <- sqrt(sum(influence^2)) / N
+        list(mean = Po.mean, std.err = std.err, influence = influence)
+    }
 
-    Po1.mean <- sum(Po1 * wt)
-    Po0.mean <- sum(Po0 * wt)
+    Po1 <- potential_outcomes(outcome1_model)
+    Po0 <- potential_outcomes(outcome0_model)
 
-    xbar1 <- (outcome1_model$d_mu_d_eta * wt) %*% outcome1_model$x
-    xbar0 <- (outcome0_model$d_mu_d_eta * wt) %*% outcome0_model$x
-
-    if_beta1 <- outcome1_model$coef_influences
-    if_beta0 <- outcome0_model$coef_influences
-
-    IF1 <- (Po1 - Po1.mean) * wt * N + tcrossprod(if_beta1, xbar1)
-    IF0 <- (Po0 - Po0.mean) * wt * N + tcrossprod(if_beta0, xbar0)
-
-    treatement_effect <- Po1.mean - Po0.mean
-    est_var <- sum((IF1 - IF0)^2) / N^2
+    treatement_effect <- Po1$mean - Po0$mean
+    influence <- Po1$influence - Po0$influence
+    est_var <- sum((influence)^2) / N^2
 
     out <- list()
     out$coefs <- treatement_effect
     out$std.err <- sqrt(est_var)
     out$Wald <- treatement_effect^2 / est_var
-    out$PO.means <- c(Po1 = Po1.mean, Po0 = Po0.mean)
-    out$PO.std.err <- c(Po1 = sqrt(sum(IF1^2)) / N, Po0 = sqrt(sum(IF0^2)) / N)
+    out$PO.means <- c(Po1 = Po1$mean, Po0 = Po0$mean)
+    out$PO.std.err <- c(Po1 = Po1$std.err, Po0 = Po0$std.err)
 
     names(out$coef) <- names(out$std.err) <- names(out$Wald) <- "ATE"
     out
