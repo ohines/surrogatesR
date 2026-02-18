@@ -13,5 +13,5 @@ influence_glm(model)
 A list containing influence function values and other relevant information.
 }
 \description{
-This function calculates influence functions for a generalized linear model.
+This function calculates influence functions for a generalized linear model. Assumes canonical link.
 }

@@ -132,7 +132,7 @@ fitted_values <- function(data, results) {
 
 
 #' @title Influence for GLM
-#' @description This function calculates influence functions for a generalized linear model.
+#' @description This function calculates influence functions for a generalized linear model. Assumes canonical link.
 #' @param model A fitted GLM object, fitted with x=True.
 #' @return A list containing influence function values and other relevant information.
 #' @export
@@ -233,7 +233,8 @@ fit_outcome_model <- function(formula, family, data, weights) {
         data = data,
         weights = weights,
         na.action = stats::na.pass,
-        x = TRUE
+        x = TRUE,
+        y = TRUE
     )
 
     dlink <- family$mu.eta # derivative of mean wrt to linear predictor
@@ -243,7 +244,43 @@ fit_outcome_model <- function(formula, family, data, weights) {
         fitted.values = model$fitted.values,
         d_mu_d_eta = dlink(model$linear.predictor),
         influence = influences$influence,
-        x = influences$x
+        x = influences$x,
+        y = model$y
+    )
+}
+
+#' @export
+fit_dr_model <- function(
+    formula,
+    data,
+    numerator_weights,
+    denominator_weights
+) {
+    # Reset the formula environment to avoid scoping issues
+    environment(formula) <- rlang::current_env()
+
+    model <- surrogatesR::density_ratio_glm(
+        formula,
+        # Make these configurable when IC is sorted out.
+        family = "negative-binomial",
+        link = "log",
+        data = data,
+        numerator_weights = numerator_weights,
+        denominator_weights = denominator_weights,
+        na.action = stats::na.pass,
+        x = TRUE,
+        y = TRUE
+    )
+
+    dlink <- model$family$density.eta # derivative of dr wrt to linear predictor
+    link <- model$family$density.eta
+    influences <- influence_glm(model)
+    list(
+        fitted.values = link(model$linear.predictor),
+        d_dr_d_eta = dlink(model$linear.predictor),
+        influence = influences$influence,
+        x = influences$x,
+        denominator_weights = denominator_weights
     )
 }
 
@@ -318,11 +355,7 @@ fit_outcome_model_two_stage <- function(
             data[[y_col]],
             outcomes$fitted.values
         )
-        outcomes$model_number <- ifelse(
-            has_outcome,
-            0,
-            outcomes$model_number
-        )
+        outcomes$model_number <- ifelse(has_outcome, 0, outcomes$model_number)
     }
 
     data$predicted__outcome__ <- outcomes$fitted.values
@@ -349,6 +382,24 @@ fit_outcome_model_two_stage <- function(
         influence = influences$influence,
         x = influences$x
     )
+}
+
+
+difference_of_potential_outcomes <- function(Po1, Po0) {
+    treatement_effect <- Po1$mean - Po0$mean
+    influence <- Po1$influence - Po0$influence
+    N <- length(influence)
+    est_var <- sum((influence)^2) / N^2
+
+    out <- list()
+    out$coefs <- treatement_effect
+    out$std.err <- sqrt(est_var)
+    out$Wald <- treatement_effect^2 / est_var
+    out$PO.means <- c(Po1 = Po1$mean, Po0 = Po0$mean)
+    out$PO.std.err <- c(Po1 = Po1$std.err, Po0 = Po0$std.err)
+
+    names(out$coef) <- names(out$std.err) <- names(out$Wald) <- "ATE"
+    out
 }
 
 
@@ -385,20 +436,65 @@ combine_regression_adjustment <- function(
 
     Po1 <- potential_outcomes(outcome1_model)
     Po0 <- potential_outcomes(outcome0_model)
+    difference_of_potential_outcomes(Po1, Po0)
+}
 
-    treatement_effect <- Po1$mean - Po0$mean
-    influence <- Po1$influence - Po0$influence
-    est_var <- sum((influence)^2) / N^2
 
-    out <- list()
-    out$coefs <- treatement_effect
-    out$std.err <- sqrt(est_var)
-    out$Wald <- treatement_effect^2 / est_var
-    out$PO.means <- c(Po1 = Po1$mean, Po0 = Po0$mean)
-    out$PO.std.err <- c(Po1 = Po1$std.err, Po0 = Po0$std.err)
+#' @title Combine Method for Augmented Inverse Probability Weighted type estimators
+#' @description This function combines results from two outcome models to estimate treatment effects.
+#' @param outcome0_model A fitted model for the control group.
+#' @param outcome1_model A fitted model for the treatment group.
+#' @param density_ratio0_model A fitted model for the covariate density ratio of control train vs estimation.
+#' @param density_ratio1_model A fitted model for the covariate density ratio of treated train vs estimation.
+#' @param weights Optional observation weights.
+#' @return A list containing estimated treatment effects and standard errors.
+#' @export
+combine_aipw <- function(
+    outcome0_model,
+    outcome1_model,
+    density_ratio0_model,
+    density_ratio1_model,
+    weights = NULL
+) {
+    N <- NROW(outcome1_model$fitted.values) # N is the same for both models
+    if (!is.null(weights) && any(weights < 0)) {
+        stop("negative weights not allowed")
+    }
+    if (is.null(weights)) {
+        wt <- rep(1 / N, N)
+    } else {
+        wt <- as.vector(weights) / sum(weights)
+    }
 
-    names(out$coef) <- names(out$std.err) <- names(out$Wald) <- "ATE"
-    out
+    potential_outcomes <- function(model, density_ratio_model) {
+        Po <- model$fitted.values
+        Po.mean <- sum(Po * wt)
+
+        # Correct estimate using debiasing correction
+        y_res <- model$y - model$fitted.values
+        dr <- density_ratio_model$fitted.values
+        wt_dr <- density_ratio_model$denominator_weight
+        wt_dr <- wt_dr / sum(wt_dr)
+        dr_part <- y_res * dr * wt_dr
+        correction <- sum(dr_part)
+        Po.mean <- Po.mean + correction
+
+        xbar <- (model$d_mu_d_eta * (wt - wt_dr * dr)) %*% model$x
+        xbar_dr <- (density_ratio_model$d_dr_d_eta * wt_dr * y_res) %*%
+            density_ratio_model$x
+
+        influence <- N *
+            ((Po - Po.mean) * wt + dr_part) +
+            tcrossprod(model$influence, xbar) +
+            tcrossprod(density_ratio_model$influence, xbar_dr)
+
+        std.err <- sqrt(sum(influence^2)) / N
+        list(mean = Po.mean, std.err = std.err, influence = influence)
+    }
+
+    Po1 <- potential_outcomes(outcome1_model, density_ratio1_model)
+    Po0 <- potential_outcomes(outcome0_model, density_ratio0_model)
+    difference_of_potential_outcomes(Po1, Po0)
 }
 
 # outcome.model is a model for Y~X
@@ -538,6 +634,44 @@ teffects <- function(
         )
     }
 
+    aipw_outcome <- function(regression_indicator) {
+        weights_y <- ifelse(regression_indicator, weights, 0)
+        sample_weights <- ifelse(sample.indicator, weights, 0)
+        regression_weights0 <- ifelse(exposure, 0, weights_y)
+        regression_weights1 <- ifelse(exposure, weights_y, 0)
+        model0 <- fit_outcome_model(
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            weights = regression_weights0
+        )
+        model1 <- fit_outcome_model(
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            weights = regression_weights1
+        )
+        dr_model0 <- fit_dr_model(
+            exposure.formula,
+            data = data,
+            numerator_weights = sample_weights,
+            denominator_weights = regression_weights0
+        )
+        dr_model1 <- fit_dr_model(
+            exposure.formula,
+            data = data,
+            numerator_weights = sample_weights,
+            denominator_weights = regression_weights1
+        )
+        combine_aipw(
+            model0,
+            model1,
+            dr_model0,
+            dr_model1,
+            weights = sample_weights
+        )
+    }
+
     ra_surrogate <- function(first_stage_indicator, second_stage_indicator) {
         # Two stage regression
         weights_t <- ifelse(first_stage_indicator, weights, 0)
@@ -579,6 +713,8 @@ teffects <- function(
         )
     } else if (method == "RA-outcome") {
         output <- ra_outcome(outcome.indicator)
+    } else if (method == "AIPW-outcome") {
+        output <- aipw_outcome(outcome.indicator)
     } else {
         stop("Method not recognized")
     }
