@@ -66,7 +66,7 @@ density_ratio_glm <- function(
         numerator_weights <- rep.int(1, n_obs)
     }
     if (is.null(denominator_weights)) {
-        numerator_weights <- rep.int(1, n_obs)
+        denominator_weights <- rep.int(1, n_obs)
     }
 
     if (normalize_weights) {
@@ -143,7 +143,11 @@ predict.density_ratio_glm <- function(
 
 
 #' @export
-density_ratio_family <- function(family = "negative-binomial", link = NULL) {
+density_ratio_family <- function(
+    family = "negative-binomial",
+    link = NULL,
+    sharpness = 1
+) {
     # Canonical link defined so that
     # F'{g(t)} = t
     # or
@@ -183,6 +187,31 @@ density_ratio_family <- function(family = "negative-binomial", link = NULL) {
             density.eta = function(eta) rep.int(1, length(eta)),
             valideta = finite_non_negative
         )
+    } else if (link == "softplus") {
+        qb <- stats::quasibinomial()
+        softplus <- function(x) {
+            log1p(exp(x))
+        }
+        linkstats <- list(
+            density.linkinv = function(eta) {
+                softplus(sharpness * eta) / sharpness
+            },
+            linkinv = function(eta) {
+                dr <- softplus(sharpness * eta) / sharpness
+                dr / (1 + dr)
+            },
+            linkfun = function(p) {
+                dr <- p / (1 - p)
+                log(expm1(sharpness * dr)) / sharpness
+            },
+            mu.eta = function(eta) {
+                density <- softplus(sharpness * eta) / sharpness
+                # use sigmoid function from stats
+                qb$linkinv(sharpness * eta) / (density + 1)^2
+            },
+            density.eta = function(eta) qb$linkinv(sharpness * eta),
+            valideta = NULL
+        )
     } else if (link == "log") {
         # Use efficient implementations from R.
         qb <- stats::quasibinomial()
@@ -210,7 +239,7 @@ density_ratio_family <- function(family = "negative-binomial", link = NULL) {
             linkinv = function(eta) 1 / (1 + eta),
             linkfun = function(p) (1 / p) - 1,
             mu.eta = function(eta) -(1 + eta)^(-2),
-            density.eta = function(eta) - eta^(-2),
+            density.eta = function(eta) -eta^(-2),
             valideta = finite_non_negative
         )
     } else {
