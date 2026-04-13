@@ -17,6 +17,8 @@ teffects(
   method = "RA-outcome",
   outcome.family = "gaussian",
   treatment.effect = "ATE",
+  use_delta_method = TRUE,
+  model_method = "glm",
   ...
 )
 }
@@ -38,7 +40,7 @@ These are required to have surrogates when surrogate variables are used.}
 
 \item{surrogate.indicator}{A logical vector indicating observations for which the surrogate is observed (optional).}
 
-\item{surrogate.indicator.cols}{A named list containg two elements: "column" and "indicator".
+\item{surrogate.indicator.cols}{A named list containing two elements: "column" and "indicator".
 These specify surrogate columns and their corresponding indicator columns in the data.}
 
 \item{method}{The method to use for estimation, either "RA-surrogate-pooled", "RA-surrogate-unpooled", or "RA-outcome".}
@@ -46,6 +48,10 @@ These specify surrogate columns and their corresponding indicator columns in the
 \item{outcome.family}{The family of the outcome variable, default is "gaussian".}
 
 \item{treatment.effect}{The type of treatment effect to estimate, default is "ATE".}
+
+\item{use_delta_method}{Logical. If TRUE (default), influence functions include delta method
+corrections for regression coefficient estimation error. If FALSE, only the sampling
+variability of the plug-in estimator is accounted for, which may underestimate variance.}
 
 \item{...}{Additional arguments passed to the underlying functions.}
 }

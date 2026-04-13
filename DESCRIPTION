@@ -13,5 +13,9 @@ Imports:
   dplyr,
   stats
 Suggests:
-  testthat
+  testthat,
+  knitr,
+  rmarkdown,
+  ranger
+VignetteBuilder: knitr
 RoxygenNote: 7.3.3

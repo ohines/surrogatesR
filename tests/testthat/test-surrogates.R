@@ -38,7 +38,7 @@ test_that("Regression Adjustment", {
         data = df,
         method = "RA-outcome"
     )
-    expect_equal(ate$coefs, 7.379479, tolerance = TOLERANCE)
+    expect_equal(unname(ate$coefs), 7.379479, tolerance = TOLERANCE)
 })
 
 test_that("Regression Adjustment with surrogates", {
@@ -52,7 +52,7 @@ test_that("Regression Adjustment with surrogates", {
         data = df,
         method = "RA-surrogate-unpooled"
     )
-    expect_equal(ate$coefs, 7.915506, tolerance = TOLERANCE)
+    expect_equal(unname(ate$coefs), 7.915506, tolerance = TOLERANCE)
 })
 
 test_that("Regression Adjustment with surrogates and pooling", {
@@ -66,5 +66,103 @@ test_that("Regression Adjustment with surrogates and pooling", {
         data = df,
         method = "RA-surrogate-pooled"
     )
-    expect_equal(ate$coefs, 8.098625, tolerance = TOLERANCE)
+    expect_equal(unname(ate$coefs), 8.098625, tolerance = TOLERANCE)
+})
+
+# AIPW tests use A ~ W so the density ratio correction is non-trivial
+exposure.formula.aipw <- as.formula("A ~ W")
+
+test_that("AIPW", {
+    ate <- teffects(
+        exposure.formula = exposure.formula.aipw,
+        outcome.formula = outcome.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = sample.indicator,
+        data = df,
+        method = "AIPW-outcome"
+    )
+    expect_equal(unname(ate$coefs), 6.393207, tolerance = TOLERANCE)
+})
+
+test_that("AIPW with surrogates", {
+    ate <- teffects(
+        exposure.formula = exposure.formula.aipw,
+        outcome.formula = outcome.formula,
+        surrogate.formula = surrogate.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = sample.indicator,
+        surrogate.indicator.cols = surrogate.indicator.cols,
+        data = df,
+        method = "AIPW-surrogate-unpooled"
+    )
+    expect_equal(unname(ate$coefs), 7.929100, tolerance = TOLERANCE)
+})
+
+test_that("AIPW with surrogates and pooling", {
+    ate <- teffects(
+        exposure.formula = exposure.formula.aipw,
+        outcome.formula = outcome.formula,
+        surrogate.formula = surrogate.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = sample.indicator,
+        surrogate.indicator.cols = surrogate.indicator.cols,
+        data = df,
+        method = "AIPW-surrogate-pooled"
+    )
+    expect_equal(unname(ate$coefs), 8.040343, tolerance = TOLERANCE)
+})
+
+# --- Ranger tests ---
+
+test_that("Ranger: RA-outcome runs and returns finite estimate", {
+    skip_if_not_installed("ranger")
+    ate <- teffects(
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = sample.indicator,
+        data = df,
+        method = "RA-outcome",
+        model_method = "ranger",
+        use_delta_method = FALSE,
+        num.trees = 50
+    )
+    expect_true(is.finite(ate$coefs))
+    expect_true(is.finite(ate$std.err))
+})
+
+test_that("Ranger: RA-surrogate-pooled runs and returns finite estimate", {
+    skip_if_not_installed("ranger")
+    ate <- teffects(
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        surrogate.formula = surrogate.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = sample.indicator,
+        surrogate.indicator.cols = surrogate.indicator.cols,
+        data = df,
+        method = "RA-surrogate-pooled",
+        model_method = "ranger",
+        use_delta_method = FALSE,
+        num.trees = 50
+    )
+    expect_true(is.finite(ate$coefs))
+})
+
+test_that("Ranger: use_delta_method=TRUE auto-downgrades with warning", {
+    skip_if_not_installed("ranger")
+    expect_warning(
+        teffects(
+            exposure.formula = exposure.formula,
+            outcome.formula = outcome.formula,
+            outcome.indicator = outcome.indicator,
+            sample.indicator = sample.indicator,
+            data = df,
+            method = "RA-outcome",
+            model_method = "ranger",
+            use_delta_method = TRUE,
+            num.trees = 50
+        ),
+        "Delta method is not supported with ranger"
+    )
 })
