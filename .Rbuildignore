@@ -1,2 +1,7 @@
-^doc$
-^Meta$
+^LICENSE\.md$
+^LICENSE$
+^.github/*
+^paper/*
+^results/*
+^target/*
+^air.toml
