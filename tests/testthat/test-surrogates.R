@@ -95,7 +95,7 @@ test_that("AIPW with surrogates", {
         data = df,
         method = "AIPW-surrogate-unpooled"
     )
-    expect_equal(unname(ate$coefs), 7.929100, tolerance = TOLERANCE)
+    expect_equal(unname(ate$coefs), 7.680694, tolerance = TOLERANCE)
 })
 
 test_that("AIPW with surrogates and pooling", {
@@ -109,7 +109,29 @@ test_that("AIPW with surrogates and pooling", {
         data = df,
         method = "AIPW-surrogate-pooled"
     )
-    expect_equal(unname(ate$coefs), 8.040343, tolerance = TOLERANCE)
+    expect_equal(unname(ate$coefs), 7.989709, tolerance = TOLERANCE)
+})
+
+test_that("AIPW influence functions are centred (point estimate includes all corrections)", {
+    for (method in c("AIPW-outcome", "AIPW-surrogate-unpooled", "AIPW-surrogate-pooled")) {
+        for (delta in c(TRUE, FALSE)) {
+            ate <- teffects(
+                exposure.formula = exposure.formula.aipw,
+                outcome.formula = outcome.formula,
+                surrogate.formula = surrogate.formula,
+                outcome.indicator = outcome.indicator,
+                sample.indicator = sample.indicator,
+                surrogate.indicator.cols = surrogate.indicator.cols,
+                data = df,
+                method = method,
+                use_delta_method = delta
+            )
+            # The influence function of a one-step estimator has mean zero in-sample;
+            # a non-zero mean indicates a correction term present in the influence
+            # function but missing from the point estimate (or vice versa).
+            expect_lt(abs(mean(ate$influence)) / sd(ate$influence), 1e-6)
+        }
+    }
 })
 
 # --- Ranger tests ---

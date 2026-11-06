@@ -177,8 +177,10 @@ potential_outcome_surrogate_aipw <- function(
         })
     )
     dr_correction_1 <- dr2 * inner_sum
+    Po.mean <- Po.mean + sum(dr_correction_1)
 
-    # Influence function (sampling variability terms only)
+    # Influence function (sampling variability terms only). Po.mean includes
+    # both corrections, so these influence values sum to zero.
     influence <- N * ((Po - Po.mean) * wt + dr_correction_2 + dr_correction_1)
     if (!use_delta_method) {
         return(list(mean = Po.mean, influence = influence))
