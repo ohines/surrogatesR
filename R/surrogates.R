@@ -242,10 +242,25 @@ potential_outcome_surrogate_aipw <- function(
 #' @description This function estimates treatment effects using optional surrogate variables.
 #' It supports various methods including pooled and unpooled surrogate models, as well as outcome regression.
 #'
-#' @param exposure.formula A formula for the exposure variable.
+#' @param exposure.formula A formula whose left-hand side is the (binary) exposure variable.
+#' For the AIPW methods, its right-hand side gives the covariates of the second-stage
+#' density ratio model (the covariate density ratio between the target sample and the
+#' regression sample).
 #' @param outcome.formula A formula for the outcome variable.
 #' @param surrogate.formula A formula for the surrogate variable (optional).
-#' @param data A data frame containing the variables specified in the formulas.
+#' @param surrogate.dr.formula Optional formula giving the covariates of the first-stage
+#' density ratio models used by the "AIPW-surrogate-*" methods; any left-hand side is ignored.
+#' For each surrogate pattern, the first-stage density ratio compares the joint distribution
+#' of the observed surrogates and covariates between the second-stage sample with that
+#' pattern and the first-stage regression sample, so it must include the surrogate columns.
+#' If \code{NULL} (default), the union of the right-hand-side terms of
+#' \code{exposure.formula} and \code{surrogate.formula} is used. Surrogates that are
+#' unobserved for a pattern are zeroed by the augmentation step and drop out of that
+#' pattern's fit automatically.
+#' @param data A data frame containing the variables specified in the formulas. The column
+#' names \code{weights___}, \code{augmented_outcome___}, \code{augmented_weights___},
+#' \code{dr_outcome___}, \code{predicted__outcome__}, \code{idx} and \code{model_number}
+#' are reserved for internal use and must not be present.
 #' @param weights Optional weights for the observations.
 #' @param sample.indicator A logical vector indicating which observations are in the estimation sample.
 #' These are required to have surrogates when surrogate variables are used.
@@ -253,19 +268,25 @@ potential_outcome_surrogate_aipw <- function(
 #' @param surrogate.indicator A logical vector indicating observations for which the surrogate is observed (optional).
 #' @param surrogate.indicator.cols A named list containing two elements: "column" and "indicator".
 #' These specify surrogate columns and their corresponding indicator columns in the data.
-#' @param method The method to use for estimation, either "RA-surrogate-pooled", "RA-surrogate-unpooled", or "RA-outcome".
+#' @param method The method to use for estimation: one of "RA-outcome", "AIPW-outcome",
+#' "RA-surrogate-pooled", "RA-surrogate-unpooled", "AIPW-surrogate-pooled" or
+#' "AIPW-surrogate-unpooled".
 #' @param outcome.family The family of the outcome variable, default is "gaussian".
 #' @param treatment.effect The type of treatment effect to estimate, default is "ATE".
 #' @param use_delta_method Logical. If TRUE (default), influence functions include delta method
 #' corrections for regression coefficient estimation error. If FALSE, only the sampling
 #' variability of the plug-in estimator is accounted for, which may underestimate variance.
+#' @param model_method Character string: \code{"glm"} (default) or \code{"ranger"}.
 #' @param ... Additional arguments passed to the underlying functions.
 #' @return An object of class "teffect" containing the estimated treatment effects and other relevant information.
+#' For the "AIPW-surrogate-*" methods, the element \code{surrogate.dr.formula} records the
+#' first-stage density ratio formula that was used.
 #' @export
 teffects <- function(
     exposure.formula,
     outcome.formula,
     surrogate.formula,
+    surrogate.dr.formula = NULL,
     data,
     weights,
     sample.indicator,
@@ -330,6 +351,23 @@ teffects <- function(
             column = character(0),
             indicator = character(0)
         )
+    }
+
+    # First-stage density ratio covariates. In the EIF the first-stage ratio
+    # beta_r is a joint density ratio over the observed surrogates T^r and the
+    # covariates W, so by default it uses the union of the exposure.formula and
+    # surrogate.formula terms. Surrogates unobserved for a pattern are zeroed
+    # by augment_and_regress() and alias out of that pattern's fit.
+    if (is.null(surrogate.dr.formula) && !missing(surrogate.formula)) {
+        dr_terms <- union(
+            attr(stats::terms(exposure.formula), "term.labels"),
+            attr(stats::terms(surrogate.formula), "term.labels")
+        )
+        surrogate.dr.formula <- if (length(dr_terms) == 0) {
+            ~1
+        } else {
+            stats::reformulate(dr_terms)
+        }
     }
 
     outcome.indicator <- as.logical(outcome.indicator)
@@ -406,7 +444,7 @@ teffects <- function(
             indicator_columns = surrogate.indicator.cols,
             surrogate_weights = surr_weights,
             outcome_weights = out_weights,
-            surrogate_dr_formula = if (compute_dr) exposure.formula,
+            surrogate_dr_formula = if (compute_dr) surrogate.dr.formula,
             outcome_dr_formula = if (compute_dr) exposure.formula,
             dr_numerator_weights = if (compute_dr) sample_weights,
             model_method = model_method,
@@ -498,6 +536,9 @@ teffects <- function(
     output$model1 <- model1
     output$model0 <- model0
     output$Method <- method
+    if (method %in% c("AIPW-surrogate-pooled", "AIPW-surrogate-unpooled")) {
+        output$surrogate.dr.formula <- surrogate.dr.formula
+    }
     output$call <- match.call(expand.dots = FALSE)
     output$exposure.family <- "none"
     output$outcome.family <- ofam

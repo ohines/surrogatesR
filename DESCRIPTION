@@ -11,7 +11,8 @@ LazyData: true
 Imports:
   rlang,
   dplyr,
-  stats
+  stats,
+  utils
 Suggests:
   testthat,
   knitr,

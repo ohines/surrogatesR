@@ -93,19 +93,26 @@ density_ratio_glm <- function(
         )
     }
 
-    if ("augmented_outcome___" %in% colnames(data)) {
+    reserved <- c("augmented_outcome___", "augmented_weights___")
+    clash <- intersect(reserved, colnames(data))
+    if (length(clash) > 0) {
         stop(
-            "data already contains column: 'augmented_outcome___'. Remove it first."
+            "data already contains column: '",
+            clash[1],
+            "'. Remove it first."
         )
     }
     formula <- stats::update.formula(formula, augmented_outcome___ ~ .)
     data$augmented_outcome___ <- augmented_outcome
+    # glm() evaluates `weights` inside `data` first, so refer to a reserved
+    # column rather than a local variable that a data column could shadow.
+    data$augmented_weights___ <- augmented_weights
 
     model <- stats::glm(
         formula = formula,
         family = density_ratio_family(family = family, link = link),
         data = data,
-        weights = augmented_weights,
+        weights = augmented_weights___,
         ...
     )
     model$call <- match.call(expand.dots = FALSE)

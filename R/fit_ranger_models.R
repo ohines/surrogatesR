@@ -282,10 +282,23 @@ fit_dr_ranger <- function(
         nwt / augmented_weights
     )
 
-    # Build additive formula with augmented outcome
-    predictor_vars <- all.vars(formula)[-1]
+    # Build additive formula with augmented outcome. The formula may be one-
+    # sided (e.g. ~ TT + W); any response is ignored.
+    predictor_vars <- all.vars(stats::delete.response(stats::terms(formula)))
+    normalized_denominator_weights <- denominator_weights /
+        sum(denominator_weights)
+
     if (length(predictor_vars) == 0) {
-        predictor_vars <- all.vars(formula)
+        # Intercept-only density ratio. The numerator and denominator weights are
+        # rescaled to equal total mass, so the ratio is identically one.
+        return(list(
+            fitted.values = rep(1, n),
+            d_dr_d_eta = rep(NA_real_, n),
+            influence = NULL,
+            x = NULL,
+            denominator_weights = denominator_weights,
+            normalized_denominator_weights = normalized_denominator_weights
+        ))
     }
     data$dr_outcome___ <- augmented_outcome
 
@@ -344,7 +357,6 @@ fit_dr_ranger <- function(
         influence = NULL,
         x = NULL,
         denominator_weights = denominator_weights,
-        normalized_denominator_weights = denominator_weights /
-            sum(denominator_weights)
+        normalized_denominator_weights = normalized_denominator_weights
     )
 }

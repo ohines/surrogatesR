@@ -107,11 +107,20 @@ fit_glm <- function(
 ) {
     environment(formula) <- rlang::current_env()
 
+    # glm() evaluates `weights` inside `data` before looking in the formula
+    # environment, so a data column named "weights" would silently replace the
+    # argument. Store the weights in the data under a reserved name instead.
+    if ("weights___" %in% colnames(data)) {
+        stop("data already contains column: 'weights___'. Remove it first.")
+    }
+    model_data <- data
+    model_data$weights___ <- weights
+
     model <- stats::glm(
         formula,
         family = family,
-        data = data,
-        weights = weights,
+        data = model_data,
+        weights = weights___,
         na.action = stats::na.pass,
         x = TRUE,
         y = TRUE
