@@ -15,6 +15,16 @@
 #'                            adjust the contribution of each observation in the denominator
 #'                            of the density ratio.
 #' @param data A data frame containing the variables specified in the formula.
+#' @param family A string naming the loss (Bregman divergence) used to fit the
+#'               density ratio. One of `"negative-binomial"` (default),
+#'               `"kullback-leibler"`, `"itakura-saito"` or `"least-squares"`.
+#' @param link A string naming the link function, defined on the density ratio scale.
+#'             One of `"identity"`, `"log"`, `"inverse"`, `"bose"` or `"softplus"`.
+#'             If `NULL` (default), the canonical link for `family` is used.
+#' @param normalize_weights Logical. If `TRUE` (default), the numerator and denominator
+#'                          weights are each rescaled to have the same sum before
+#'                          fitting. If `FALSE`, the weights are used as provided.
+#' @param ... Additional arguments passed to [stats::glm()].
 #'
 #' @return An object of class `density_ratio_glm`, which is a list containing the fitted
 #'         model and additional information. This object can be used for further analysis

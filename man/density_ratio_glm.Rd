@@ -20,6 +20,14 @@ density_ratio_glm(
 
 \item{data}{A data frame containing the variables specified in the formula.}
 
+\item{family}{A string naming the loss (Bregman divergence) used to fit the
+density ratio. One of `"negative-binomial"` (default),
+`"kullback-leibler"`, `"itakura-saito"` or `"least-squares"`.}
+
+\item{link}{A string naming the link function, defined on the density ratio scale.
+One of `"identity"`, `"log"`, `"inverse"`, `"bose"` or `"softplus"`.
+If `NULL` (default), the canonical link for `family` is used.}
+
 \item{numerator_weights}{A numeric vector of weights for the numerator. These weights
 are used to adjust the contribution of each observation in the
 numerator of the density ratio.}
@@ -27,6 +35,12 @@ numerator of the density ratio.}
 \item{denominator_weights}{A numeric vector of weights for the denominator. These weights
 adjust the contribution of each observation in the denominator
 of the density ratio.}
+
+\item{normalize_weights}{Logical. If `TRUE` (default), the numerator and denominator
+weights are each rescaled to have the same sum before
+fitting. If `FALSE`, the weights are used as provided.}
+
+\item{...}{Additional arguments passed to [stats::glm()].}
 }
 \value{
 An object of class `density_ratio_glm`, which is a list containing the fitted
