@@ -1,5 +1,6 @@
-library(tidyverse)
-source("R/surrogates.R")
+library(surrogatesR)
+
+data_dir <- "target"
 
 truth <- function(
     gamma_u = 1,
@@ -44,78 +45,110 @@ dgp <- function(
     A <- rbinom(n, 1, plogis((2 * S - 1) * (1 + W)))
     U <- rnorm(n, W + alpha_a * A + alpha_wa * W * A)
     TT <- rnorm(n, (beta_s * S + W + beta_u * U) + A * (beta_a + beta_wa * W))
+    TT_indicator <- rbinom(n, 1, 0.9)
     Y <- rnorm(
         n,
         (W + gamma_u * U + gamma_t * TT) + A * (1 + W + gamma_at * TT)
     )
-    dplyr::tibble(S, W, A, TT, Y)
+    dplyr::tibble(S, W, A, TT, Y, TT_indicator)
 }
+# library(ggdag)
+
+# dag <- dagify(
+#     Y ~ W + U + A + TT,
+#     TT ~ W + S + U + A,
+#     U ~ W + A,
+#     A ~ W + S,
+#     W ~ S,
+#     coords = list(
+#         x = c(S = 0, W = 1, A = 2, U = 2, TT = 3, Y = 4),
+#         y = c(S = 2, W = 2, A = 3, U = 1, TT = 2, Y = 2)
+#     )
+# )
+
+# ggdag::ggdag(dag) +
+#     ggdag::theme_dag()
 
 all_estimators <- function(df) {
+    exposure.formula <- A ~ 1
+    outcome.formula <- Y ~ W
+    surrogate.formula <- Y ~ W + TT
+    outcome.indicator <- df$S == 0
+    study0 <- df$S == 0
+    study1 <- df$S == 1
+    surrogate.indicator.cols <- list(
+        columns = c("TT"),
+        indicator = c("TT_indicator")
+    )
+
     # Compute outcome regression estimators
     ate0_or <- teffects(
-        A ~ 1,
-        Y ~ W,
-        outcome.indicator = (S == 0),
-        sample.indicator = (S == 0),
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = study0,
         data = df,
         method = "RA-outcome"
     )
     ate1_or <- teffects(
-        A ~ 1,
-        Y ~ W,
-        outcome.indicator = (S == 0),
-        sample.indicator = (S == 1),
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = study1,
         data = df,
         method = "RA-outcome"
     )
 
     # Compute surrogate-based estimators without pooling
     ate0_surr <- teffects(
-        A ~ 1,
-        outcome.formula = ~W,
-        surrogate.formula = Y ~ W + TT,
-        outcome.indicator = (S == 0),
-        sample.indicator = (S == 0),
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        surrogate.formula = surrogate.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = study0,
+        surrogate.indicator.cols = surrogate.indicator.cols,
         data = df,
         method = "RA-surrogate-unpooled"
     )
     ate1_surr <- teffects(
-        A ~ 1,
-        outcome.formula = ~W,
-        surrogate.formula = Y ~ W + TT,
-        outcome.indicator = (S == 0),
-        sample.indicator = (S == 1),
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        surrogate.formula = surrogate.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = study1,
+        surrogate.indicator.cols = surrogate.indicator.cols,
         data = df,
         method = "RA-surrogate-unpooled"
     )
 
     # Compute surrogate-based estimators with pooling
     ate0_pool <- teffects(
-        A ~ 1,
-        outcome.formula = ~W,
-        surrogate.formula = Y ~ W + TT,
-        outcome.indicator = (S == 0),
-        sample.indicator = (S == 0),
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        surrogate.formula = surrogate.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = study0,
+        surrogate.indicator.cols = surrogate.indicator.cols,
         data = df,
         method = "RA-surrogate-pooled"
     )
     ate1_pool <- teffects(
-        A ~ 1,
-        outcome.formula = ~W,
-        surrogate.formula = Y ~ W + TT,
-        outcome.indicator = (S == 0),
-        sample.indicator = (S == 1),
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        surrogate.formula = surrogate.formula,
+        outcome.indicator = outcome.indicator,
+        sample.indicator = study1,
+        surrogate.indicator.cols = surrogate.indicator.cols,
         data = df,
         method = "RA-surrogate-pooled"
     )
 
     # oracle estimator as if outcomes were observed
     ate1_oracle <- teffects(
-        A ~ 1,
-        Y ~ W,
-        outcome.indicator = (S == 1),
-        sample.indicator = (S == 1),
+        exposure.formula = exposure.formula,
+        outcome.formula = outcome.formula,
+        outcome.indicator = study1,
+        sample.indicator = study1,
         data = df,
         method = "RA-outcome"
     )
@@ -197,7 +230,7 @@ run_simulation <- function(
         dplyr::left_join(true_values, by = "estimand")
 }
 
-n_reps <- 1000
+n_reps <- 100
 
 # Setting 1: All arrows present
 res1 <- run_simulation(n_reps, 1)
@@ -280,4 +313,5 @@ results_summary <- dplyr::bind_rows(list(
         .groups = "keep"
     )
 
-arrow::write_parquet(results_summary, "results/simulation_results.parquet")
+save_path <- file.path(data_dir, "simulation_results.parquet")
+arrow::write_parquet(results_summary, save_path)

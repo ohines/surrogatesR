@@ -11,7 +11,8 @@ fit_outcome_model_two_stage(
   data,
   indicator_columns,
   surrogate_weights = NULL,
-  outcome_weights = NULL
+  outcome_weights = NULL,
+  propogate_outcomes = FALSE
 )
 }
 \arguments{
@@ -28,6 +29,8 @@ fit_outcome_model_two_stage(
 \item{surrogate_weights}{Optional weights for the surrogate model.}
 
 \item{outcome_weights}{Optional weights for the outcome model.}
+
+\item{propogate_outcomes}{A logical indicating whether to propogate observed outcomes from stage one into the fitted values.}
 }
 \value{
 A list containing fitted values, derivatives, and influence measures for the two-stage model.

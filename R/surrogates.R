@@ -22,22 +22,25 @@ augment_and_regress <- function(
         weights <- rep(1, n_obs)
     }
 
-    n_cols <- length(indicator_columns$column)
-    masking_patterns <- expand.grid(rep(list(c(0, 1)), n_cols))
-    colnames(masking_patterns) <- indicator_columns$indicator
-    n_patterns <- nrow(masking_patterns)
+    # We will use these models to generate surrogate predicted outcomes only for
+    # the patterns that are observed in the data.
+    # To avoid redundant computation, we select only these patterns.
+    masking_patterns <- data |>
+        dplyr::select(dplyr::all_of(unname(indicator_columns$indicator))) |>
+        dplyr::distinct() |>
+        data.frame()
 
     results <- list(
-        models = vector("list", n_patterns),
+        models = vector("list", nrow(masking_patterns)),
         patterns = masking_patterns
     )
 
     # Loop over each masking pattern to augment data and fit a GLM
-    for (i in seq_len(n_patterns)) {
+    for (i in seq_len(nrow(masking_patterns))) {
         data_aug <- data
         pattern_weights <- rep(1, n_obs)
 
-        for (j in seq_len(n_cols)) {
+        for (j in seq_len(ncol(masking_patterns))) {
             col_name <- indicator_columns$column[[j]]
             ind_name <- indicator_columns$indicator[[j]]
 
@@ -66,7 +69,8 @@ augment_and_regress <- function(
             formula,
             family = family,
             data = data_aug,
-            weights = ifelse(pattern_weights == 1, weights, 0),
+            weights = regression_weights,
+            na.action = stats::na.pass,
             x = TRUE
         )
     }
@@ -104,10 +108,13 @@ fitted_values <- function(data, results) {
             model_number = model_number,
             fitted.values = model$fitted.values,
             linear.predictor = model$linear.predictor,
+            d_mu_d_eta = model$family$mu.eta(model$linear.predictor),
         )
     }
 
-    df_results <- seq_along(results$models) |> lapply(get_fits) |> dplyr::bind_rows()
+    df_results <- seq_along(results$models) |>
+        lapply(get_fits) |>
+        dplyr::bind_rows()
 
     key <- c("idx", "model_number")
     indicators <- colnames(results$patterns)
@@ -116,7 +123,8 @@ fitted_values <- function(data, results) {
         dplyr::select(dplyr::all_of(indicators)) |>
         dplyr::mutate(idx = dplyr::row_number()) |>
         dplyr::left_join(
-            results$patterns |> dplyr::mutate(model_number = dplyr::row_number()),
+            results$patterns |>
+                dplyr::mutate(model_number = dplyr::row_number()),
             by = indicators
         ) |>
         dplyr::select(dplyr::all_of(key)) |>
@@ -125,7 +133,7 @@ fitted_values <- function(data, results) {
 
 
 #' @title Influence for GLM
-#' @description This function calculates influence functions for a generalized linear model.
+#' @description This function calculates influence functions for a generalized linear model. Assumes canonical link.
 #' @param model A fitted GLM object, fitted with x=True.
 #' @return A list containing influence function values and other relevant information.
 #' @export
@@ -182,11 +190,12 @@ influence_two_stage <- function(model, results, outcomes = NULL, data = NULL) {
     wt <- dlink(outcomes$linear.predictor) * model$prior.weights
     n <- NROW(model$y)
 
+    influences <- results$models |> lapply(influence_glm)
+
     get_correction <- function(model_number) {
-        model <- results$models[[model_number]]
         active <- outcomes$model_number == model_number
 
-        first_stage_if <- influence_glm(model)
+        first_stage_if <- influences[[model_number]]
         x1 <- first_stage_if$x
         x2 <- base_if$x
 
@@ -200,7 +209,11 @@ influence_two_stage <- function(model, results, outcomes = NULL, data = NULL) {
 
     colnames(influence) <- colnames(base_if$influence)
 
-    list(influence = influence, base_influence = base_if$influence)
+    list(
+        influence = influence,
+        x = base_if$x,
+        first_stage_influences = influences
+    )
 }
 
 
@@ -221,15 +234,56 @@ fit_outcome_model <- function(formula, family, data, weights) {
         family = family,
         data = data,
         weights = weights,
-        x = TRUE
+        na.action = stats::na.pass,
+        x = TRUE,
+        y = TRUE
     )
 
     dlink <- family$mu.eta # derivative of mean wrt to linear predictor
+    influences <- influence_glm(model)
+
     list(
         fitted.values = model$fitted.values,
         d_mu_d_eta = dlink(model$linear.predictor),
-        coef_influences = influence_glm(model)$influence,
-        x = model$x
+        influence = influences$influence,
+        x = influences$x,
+        y = model$y
+    )
+}
+
+#' @export
+fit_dr_model <- function(
+    formula,
+    data,
+    numerator_weights,
+    denominator_weights
+) {
+    # Reset the formula environment to avoid scoping issues
+    environment(formula) <- rlang::current_env()
+
+    model <- surrogatesR::density_ratio_glm(
+        formula,
+        # Make these configurable when IC is sorted out.
+        family = "negative-binomial",
+        link = "log",
+        data = data,
+        numerator_weights = numerator_weights,
+        denominator_weights = denominator_weights,
+        na.action = stats::na.pass,
+        x = TRUE,
+        y = TRUE
+    )
+
+    dlink <- model$family$density.eta # derivative of dr wrt to linear predictor
+    link <- model$family$density.linkinv # desnity ratio as a funciton of eta
+    influences <- influence_glm(model)
+
+    list(
+        fitted.values = link(model$linear.predictor),
+        d_dr_d_eta = dlink(model$linear.predictor),
+        influence = influences$influence,
+        x = influences$x,
+        denominator_weights = denominator_weights
     )
 }
 
@@ -243,6 +297,7 @@ fit_outcome_model <- function(formula, family, data, weights) {
 #' @param indicator_columns A data frame containing columns and their corresponding indicator names.
 #' @param surrogate_weights Optional weights for the surrogate model.
 #' @param outcome_weights Optional weights for the outcome model.
+#' @param propogate_outcomes A logical indicating whether to propogate observed outcomes from stage one into the fitted values.
 #' @return A list containing fitted values, derivatives, and influence measures for the two-stage model.
 #' @export
 fit_outcome_model_two_stage <- function(
@@ -252,7 +307,8 @@ fit_outcome_model_two_stage <- function(
     data,
     indicator_columns,
     surrogate_weights = NULL,
-    outcome_weights = NULL
+    outcome_weights = NULL,
+    propogate_outcomes = FALSE
 ) {
     # Two stage fitting:
     # Stage 1 (Surrogate model): Model for each surrogate pattern
@@ -261,6 +317,17 @@ fit_outcome_model_two_stage <- function(
     # Reset the formula environments to avoid scoping issues
     environment(surrogate_formula) <- rlang::current_env()
     environment(outcome_formula) <- rlang::current_env()
+
+    if (!is.null(outcome_weights)) {
+        if (sum(outcome_weights) == 0) {
+            stop("All outcome weights are zero")
+        }
+    }
+    if (!is.null(surrogate_weights)) {
+        if (sum(surrogate_weights) == 0) {
+            stop("All surrogate weights are zero")
+        }
+    }
 
     # First stage models using surrogates
     surrogate_models <- augment_and_regress(
@@ -277,13 +344,34 @@ fit_outcome_model_two_stage <- function(
             "data already contains 'predicted__outcome__' column. Please remove it first."
         )
     }
+
+    if (propogate_outcomes) {
+        # Replace fitted values with observed outcomes where available
+        y_col <- all.vars(surrogate_formula)[attr(
+            terms(surrogate_formula),
+            "response"
+        )]
+        has_outcome <- surrogate_weights > 0
+
+        outcomes$fitted.values <- ifelse(
+            has_outcome,
+            data[[y_col]],
+            outcomes$fitted.values
+        )
+        outcomes$model_number <- ifelse(has_outcome, 0, outcomes$model_number)
+    }
+
     data$predicted__outcome__ <- outcomes$fitted.values
-    outcome_formula <- stats::update.formula(outcome_formula, predicted__outcome__ ~ .)
+    outcome_formula <- stats::update.formula(
+        outcome_formula,
+        predicted__outcome__ ~ .
+    )
 
     model <- stats::glm(
         outcome_formula,
         family = family,
         data = data,
+        na.action = stats::na.pass,
         x = TRUE,
         weights = outcome_weights
     )
@@ -294,9 +382,32 @@ fit_outcome_model_two_stage <- function(
     list(
         fitted.values = model$fitted.values,
         d_mu_d_eta = dlink(model$linear.predictor),
-        coef_influences = influences$influence,
-        x = model$x
+        influence = influences$influence,
+        first_stage_influences = influences$first_stage_influences,
+        x = influences$x,
+        y = outcomes # Note that this is the surrogate predicted outcome object, not the observed outcome
     )
+}
+
+
+potential_outcome_difference <- function(Po1, Po0) {
+    treatement_effect <- Po1$mean - Po0$mean
+    influence <- Po1$influence - Po0$influence
+    N <- length(influence)
+    est_var <- sum((influence)^2) / N^2
+
+    out <- list()
+    out$coefs <- treatement_effect
+    out$std.err <- sqrt(est_var)
+    out$Wald <- treatement_effect^2 / est_var
+    out$PO.means <- c(Po1 = Po1$mean, Po0 = Po0$mean)
+    out$PO.std.err <- c(
+        Po1 = sqrt(sum(Po1$influence^2)) / N,
+        Po0 = sqrt(sum(Po0$influence^2)) / N
+    )
+
+    names(out$coef) <- names(out$std.err) <- names(out$Wald) <- "ATE"
+    out
 }
 
 
@@ -307,9 +418,12 @@ fit_outcome_model_two_stage <- function(
 #' @param weights Optional observation weights.
 #' @return A list containing estimated treatment effects and standard errors.
 #' @export
-combine_regression_adjustment <- function(outcome0_model, outcome1_model, weights = NULL) {
-    X <- outcome0_model$x # design matrix is the same for both models
-    N <- NROW(X)
+combine_regression_adjustment <- function(
+    outcome0_model,
+    outcome1_model,
+    weights = NULL
+) {
+    N <- NROW(outcome1_model$fitted.values) # N is the same for both models
     if (!is.null(weights) && any(weights < 0)) {
         stop("negative weights not allowed")
     }
@@ -319,33 +433,160 @@ combine_regression_adjustment <- function(outcome0_model, outcome1_model, weight
         wt <- as.vector(weights) / sum(weights)
     }
 
-    Po1 <- outcome1_model$fitted.values
-    Po0 <- outcome0_model$fitted.values
+    potential_outcomes <- function(model) {
+        Po <- model$fitted.values
+        Po.mean <- sum(Po * wt)
+        xbar <- (model$d_mu_d_eta * wt) %*% model$x
+        influence <- (Po - Po.mean) * wt * N + tcrossprod(model$influence, xbar)
+        list(mean = Po.mean, influence = influence)
+    }
 
-    Po1.mean <- sum(Po1 * wt)
-    Po0.mean <- sum(Po0 * wt)
+    Po1 <- potential_outcomes(outcome1_model)
+    Po0 <- potential_outcomes(outcome0_model)
+    potential_outcome_difference(Po1, Po0)
+}
 
-    xbar1 <- (outcome1_model$d_mu_d_eta * wt) %*% X
-    xbar0 <- (outcome0_model$d_mu_d_eta * wt) %*% X
 
-    if_beta1 <- outcome1_model$coef_influences
-    if_beta0 <- outcome0_model$coef_influences
+#' @title Combine Method for Augmented Inverse Probability Weighted type estimators
+#' @description This function combines results from two outcome models to estimate treatment effects.
+#' @param outcome0_model A fitted model for the control group.
+#' @param outcome1_model A fitted model for the treatment group.
+#' @param density_ratio0_model A fitted model for the covariate density ratio of control train vs estimation.
+#' @param density_ratio1_model A fitted model for the covariate density ratio of treated train vs estimation.
+#' @param weights Optional observation weights.
+#' @return A list containing estimated treatment effects and standard errors.
+#' @export
+combine_aipw <- function(
+    outcome0_model,
+    outcome1_model,
+    density_ratio0_model,
+    density_ratio1_model,
+    weights = NULL
+) {
+    N <- NROW(outcome1_model$fitted.values) # N is the same for both models
+    if (!is.null(weights) && any(weights < 0)) {
+        stop("negative weights not allowed")
+    }
+    if (is.null(weights)) {
+        wt <- rep(1 / N, N)
+    } else {
+        wt <- as.vector(weights) / sum(weights)
+    }
 
-    IF1 <- (Po1 - Po1.mean) * wt * N + tcrossprod(if_beta1, xbar1)
-    IF0 <- (Po0 - Po0.mean) * wt * N + tcrossprod(if_beta0, xbar0)
+    df_plt <- dplyr::tibble(
+        preds = c(density_ratio0_model$fitted.values, density_ratio1_model$fitted.values),
+        wt = c(density_ratio0_model$denominator_weight, density_ratio1_model$denominator_weight),
+        model = c(rep("Model 0", N), rep("Model 1", N))
+    ) |> dplyr::filter(wt > 0)
 
-    treatement_effect <- Po1.mean - Po0.mean
-    est_var <- sum((IF1 - IF0)^2) / N^2
+    plt <- df_plt |> ggplot2::ggplot(ggplot2::aes(x = preds)) +
+        ggplot2::geom_histogram() +
+        ggplot2::facet_wrap(~model) +
+        ggplot2::labs(x = "Density Ratio Predictions", y = "Count") +
+        ggplot2::theme_minimal()
 
-    out <- list()
-    out$coefs <- treatement_effect
-    out$std.err <- sqrt(est_var)
-    out$Wald <- treatement_effect^2 / est_var
-    out$PO.means <- c(Po1 = Po1.mean, Po0 = Po0.mean)
-    out$PO.std.err <- c(Po1 = sqrt(sum(IF1^2)) / N, Po0 = sqrt(sum(IF0^2)) / N)
+    nobs = sum(wt > 0)
+    study_id = ifelse(nobs == 114, "CTN 67", "CTN 51")
+    save_path = paste0("oh_analyse/density_ratios-", study_id, ".pdf")
+    ggplot2::ggsave(save_path, plt, width = 6, height = 4)
 
-    names(out$coef) <- names(out$std.err) <- names(out$Wald) <- "ATE"
-    out
+
+    potential_outcomes <- function(model, density_ratio_model) {
+        Po <- model$fitted.values
+        Po.mean <- sum(Po * wt)
+
+        # Correct estimate using debiasing correction
+        y_res <- model$y - model$fitted.values
+        dr <- density_ratio_model$fitted.values
+        wt_dr <- density_ratio_model$denominator_weight
+        wt_dr <- wt_dr / sum(wt_dr)
+        dr_part <- y_res * dr * wt_dr
+        correction <- sum(dr_part)
+        Po.mean <- Po.mean + correction
+
+        xbar <- (model$d_mu_d_eta * (wt - wt_dr * dr)) %*% model$x
+        xbar_dr <- (density_ratio_model$d_dr_d_eta * wt_dr * y_res) %*%
+            density_ratio_model$x
+
+        influence <- N *
+            ((Po - Po.mean) * wt + dr_part) +
+            tcrossprod(model$influence, xbar) +
+            tcrossprod(density_ratio_model$influence, xbar_dr)
+
+        list(mean = Po.mean, influence = influence)
+    }
+
+    Po1 <- potential_outcomes(outcome1_model, density_ratio1_model)
+    Po0 <- potential_outcomes(outcome0_model, density_ratio0_model)
+    potential_outcome_difference(Po1, Po0)
+}
+
+
+#' @title Combine Method for Augmented Inverse Probability Weighted type estimators using surrogates
+#' @description This function combines results from two outcome models to estimate treatment effects.
+#' @param outcome0_model A fitted model for the control group.
+#' @param outcome1_model A fitted model for the treatment group.
+#' @param density_ratio0_model A fitted model for the covariate density ratio of control train vs estimation.
+#' @param density_ratio1_model A fitted model for the covariate density ratio of treated train vs estimation.
+#' @param weights Optional observation weights.
+#' @return A list containing estimated treatment effects and standard errors.
+#' @export
+combine_surrogate_aipw <- function(
+    outcome0_model,
+    outcome1_model,
+    density_ratio0_model,
+    density_ratio1_model,
+    weights = NULL
+) {
+    N <- NROW(outcome1_model$fitted.values) # N is the same for both models
+    if (!is.null(weights) && any(weights < 0)) {
+        stop("negative weights not allowed")
+    }
+    if (is.null(weights)) {
+        wt <- rep(1 / N, N)
+    } else {
+        wt <- as.vector(weights) / sum(weights)
+    }
+
+    potential_outcomes <- function(model, density_ratio_model) {
+        Po <- model$fitted.values
+        Po.mean <- sum(Po * wt)
+
+        # Correct estimate using debiasing correction
+        y_res <- model$y$fitted.values - model$fitted.values
+        dr <- density_ratio_model$fitted.values
+        wt_dr <- density_ratio_model$denominator_weight
+        wt_dr <- wt_dr / sum(wt_dr)
+        dr_part <- y_res * dr * wt_dr
+        correction <- sum(dr_part)
+        Po.mean <- Po.mean + correction
+
+        xbar <- (model$d_mu_d_eta * (wt - wt_dr * dr)) %*% model$x
+        xbar_dr <- (density_ratio_model$d_dr_d_eta * wt_dr * y_res) %*%
+            density_ratio_model$x
+
+        influence <- N *
+            ((Po - Po.mean) * wt + dr_part) +
+            tcrossprod(model$influence, xbar) +
+            tcrossprod(density_ratio_model$influence, xbar_dr)
+
+        # y here is the surrogate predicted outcome which also has model errors
+        # so we must correct for these as well
+        get_correction <- function(model_number) {
+            first_stage_if <- model$first_stage_influences[[model_number]]
+            active <- model$y$model_number == model_number
+            xbar <- (model$y$d_mu_d_eta * (wt_dr * dr * active)) %*% first_stage_if$x
+            tcrossprod(first_stage_if$influence, xbar)
+        }
+        corrections <- seq_along(model$first_stage_influences) |> lapply(get_correction)
+        influence <- Reduce(`+`, corrections, influence)
+
+        list(mean = Po.mean, influence = influence)
+    }
+
+    Po1 <- potential_outcomes(outcome1_model, density_ratio1_model)
+    Po0 <- potential_outcomes(outcome0_model, density_ratio0_model)
+    potential_outcome_difference(Po1, Po0)
 }
 
 # outcome.model is a model for Y~X
@@ -485,10 +726,49 @@ teffects <- function(
         )
     }
 
+    aipw_outcome <- function(regression_indicator) {
+        weights_y <- ifelse(regression_indicator, weights, 0)
+        sample_weights <- ifelse(sample.indicator, weights, 0)
+        regression_weights0 <- ifelse(exposure, 0, weights_y)
+        regression_weights1 <- ifelse(exposure, weights_y, 0)
+        model0 <- fit_outcome_model(
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            weights = regression_weights0
+        )
+        model1 <- fit_outcome_model(
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            weights = regression_weights1
+        )
+        dr_model0 <- fit_dr_model(
+            exposure.formula,
+            data = data,
+            numerator_weights = sample_weights,
+            denominator_weights = regression_weights0
+        )
+        dr_model1 <- fit_dr_model(
+            exposure.formula,
+            data = data,
+            numerator_weights = sample_weights,
+            denominator_weights = regression_weights1
+        )
+        combine_aipw(
+            model0,
+            model1,
+            dr_model0,
+            dr_model1,
+            weights = sample_weights
+        )
+    }
+
     ra_surrogate <- function(first_stage_indicator, second_stage_indicator) {
         # Two stage regression
         weights_t <- ifelse(first_stage_indicator, weights, 0)
-        weights_y <- ifelse(second_stage_indicator, weights, 0)
+        regression_weights0 <- ifelse(!exposure & second_stage_indicator, weights, 0)
+        regression_weights1 <- ifelse(exposure & second_stage_indicator, weights, 0)
         model0 <- fit_outcome_model_two_stage(
             surrogate.formula,
             outcome.formula,
@@ -496,7 +776,7 @@ teffects <- function(
             data = data,
             indicator_columns = surrogate.indicator.cols,
             surrogate_weights = ifelse(exposure, 0, weights_t),
-            outcome_weights = ifelse(exposure, 0, weights_y)
+            outcome_weights = regression_weights0
         )
         model1 <- fit_outcome_model_two_stage(
             surrogate.formula,
@@ -505,12 +785,60 @@ teffects <- function(
             data = data,
             indicator_columns = surrogate.indicator.cols,
             surrogate_weights = ifelse(exposure, weights_t, 0),
-            outcome_weights = ifelse(exposure, weights_y, 0)
+            outcome_weights = regression_weights1
         )
         combine_regression_adjustment(
             model0,
             model1,
             weights = ifelse(sample.indicator, weights, 0)
+        )
+    }
+
+    aipw_partial_surrogate <- function(first_stage_indicator, second_stage_indicator) {
+        # Two stage regression
+        # Correct using density ratio from second stage regression
+        weights_t <- ifelse(first_stage_indicator, weights, 0)
+        sample_weights <- ifelse(sample.indicator, weights, 0)
+        first_stage_weights0 <- ifelse(exposure & first_stage_indicator, 0, weights_t)
+        first_stage_weights1 <- ifelse(exposure & first_stage_indicator, weights_t, 0)
+        second_stage_weights0 <- ifelse(!exposure & second_stage_indicator, weights, 0)
+        second_stage_weights1 <- ifelse(exposure & second_stage_indicator, weights, 0)
+        model0 <- fit_outcome_model_two_stage(
+            surrogate.formula,
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            indicator_columns = surrogate.indicator.cols,
+            surrogate_weights = first_stage_weights0,
+            outcome_weights = second_stage_weights0
+        )
+        model1 <- fit_outcome_model_two_stage(
+            surrogate.formula,
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            indicator_columns = surrogate.indicator.cols,
+            surrogate_weights = first_stage_weights1,
+            outcome_weights = second_stage_weights1
+        )
+        dr_model0 <- fit_dr_model(
+            exposure.formula,
+            data = data,
+            numerator_weights = sample_weights,
+            denominator_weights = second_stage_weights0
+        )
+        dr_model1 <- fit_dr_model(
+            exposure.formula,
+            data = data,
+            numerator_weights = sample_weights,
+            denominator_weights = second_stage_weights1
+        )
+        combine_surrogate_aipw(
+            model0,
+            model1,
+            dr_model0,
+            dr_model1,
+            weights = sample_weights
         )
     }
 
@@ -524,8 +852,20 @@ teffects <- function(
             first_stage_indicator = outcome.indicator, # & surrogate.indicator,
             second_stage_indicator = sample.indicator & surrogate.indicator
         )
+    } else if (method == "AIPW-surrogate-pooled") {
+        output <- aipw_partial_surrogate(
+            first_stage_indicator = outcome.indicator, # & surrogate.indicator,
+            second_stage_indicator = surrogate.indicator
+        )
+    } else if (method == "AIPW-surrogate-unpooled") {
+        output <- aipw_partial_surrogate(
+            first_stage_indicator = outcome.indicator, # & surrogate.indicator,
+            second_stage_indicator = sample.indicator & surrogate.indicator
+        )
     } else if (method == "RA-outcome") {
         output <- ra_outcome(outcome.indicator)
+    } else if (method == "AIPW-outcome") {
+        output <- aipw_outcome(outcome.indicator)
     } else {
         stop("Method not recognized")
     }
@@ -571,3 +911,25 @@ print.teffect <- function(x, ...) {
         has.Pvalue = TRUE
     )
 }
+
+# With coefs influence
+#    study                        method    estimate  std.error      ci_low    ci_high
+# 1 CTN 67        Surrogate with pooling  0.10243596 0.10331762 -0.10006285 0.30493478
+# 2 CTN 51        Surrogate with pooling -0.01216329 0.01886354 -0.04913516 0.02480857
+# 3 CTN 67    Surrogates without pooling  0.09903939 0.10629857 -0.10930197 0.30738076
+# 4 CTN 51    Surrogates without pooling -0.01391263 0.01887366 -0.05090431 0.02307906
+# 5 CTN 67 No surrogates (double-robust)  0.10009123 0.08574499 -0.06796587 0.26814832
+# 6 CTN 51 No surrogates (double-robust) -0.01362212 0.01861201 -0.05010098 0.02285675
+# 7 CTN 67                 No surrogates  0.10009123 0.08574499 -0.06796587 0.26814832
+# 8 CTN 51                 No surrogates -0.01488134 0.01891560 -0.05195523 0.02219255
+
+# Without coefs influence
+#    study                        method    estimate   std.error      ci_low       ci_high
+# 1 CTN 67        Surrogate with pooling  0.10243596 0.011923546  0.07906624  0.1258056847
+# 2 CTN 51        Surrogate with pooling -0.01216329 0.005944072 -0.02381346 -0.0005131274
+# 3 CTN 67    Surrogates without pooling  0.09903939 0.016380766  0.06693368  0.1311451065
+# 4 CTN 51    Surrogates without pooling -0.01391263 0.006102802 -0.02587390 -0.0019513546
+# 5 CTN 67 No surrogates (double-robust)  0.10009123 0.011729920  0.07710101  0.1230814464
+# 6 CTN 51 No surrogates (double-robust) -0.01362212 0.018039726 -0.04897933  0.0217350951
+# 7 CTN 67                 No surrogates  0.10009123 0.011729920  0.07710101  0.1230814464
+# 8 CTN 51                 No surrogates -0.01488134 0.006121941 -0.02688012 -0.0028825550
