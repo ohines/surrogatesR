@@ -767,7 +767,7 @@ teffects <- function(
     ra_surrogate <- function(first_stage_indicator, second_stage_indicator) {
         # Two stage regression
         weights_t <- ifelse(first_stage_indicator, weights, 0)
-        regression_weights0 <- ifelse(exposure & second_stage_indicator, 0, weights)
+        regression_weights0 <- ifelse(!exposure & second_stage_indicator, weights, 0)
         regression_weights1 <- ifelse(exposure & second_stage_indicator, weights, 0)
         model0 <- fit_outcome_model_two_stage(
             surrogate.formula,
@@ -801,7 +801,7 @@ teffects <- function(
         sample_weights <- ifelse(sample.indicator, weights, 0)
         first_stage_weights0 <- ifelse(exposure & first_stage_indicator, 0, weights_t)
         first_stage_weights1 <- ifelse(exposure & first_stage_indicator, weights_t, 0)
-        second_stage_weights0 <- ifelse(exposure & second_stage_indicator, 0, weights)
+        second_stage_weights0 <- ifelse(!exposure & second_stage_indicator, weights, 0)
         second_stage_weights1 <- ifelse(exposure & second_stage_indicator, weights, 0)
         model0 <- fit_outcome_model_two_stage(
             surrogate.formula,
