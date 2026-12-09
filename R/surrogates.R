@@ -108,6 +108,7 @@ fitted_values <- function(data, results) {
             model_number = model_number,
             fitted.values = model$fitted.values,
             linear.predictor = model$linear.predictor,
+            d_mu_d_eta = model$family$mu.eta(model$linear.predictor),
         )
     }
 
@@ -189,11 +190,12 @@ influence_two_stage <- function(model, results, outcomes = NULL, data = NULL) {
     wt <- dlink(outcomes$linear.predictor) * model$prior.weights
     n <- NROW(model$y)
 
+    influences <- results$models |> lapply(influence_glm)
+
     get_correction <- function(model_number) {
-        model <- results$models[[model_number]]
         active <- outcomes$model_number == model_number
 
-        first_stage_if <- influence_glm(model)
+        first_stage_if <- influences[[model_number]]
         x1 <- first_stage_if$x
         x2 <- base_if$x
 
@@ -209,8 +211,8 @@ influence_two_stage <- function(model, results, outcomes = NULL, data = NULL) {
 
     list(
         influence = influence,
-        base_influence = base_if$influence,
-        x = base_if$x
+        x = base_if$x,
+        first_stage_influences = influences
     )
 }
 
@@ -273,8 +275,9 @@ fit_dr_model <- function(
     )
 
     dlink <- model$family$density.eta # derivative of dr wrt to linear predictor
-    link <- model$family$density.eta
+    link <- model$family$density.linkinv # desnity ratio as a funciton of eta
     influences <- influence_glm(model)
+
     list(
         fitted.values = link(model$linear.predictor),
         d_dr_d_eta = dlink(model$linear.predictor),
@@ -380,12 +383,14 @@ fit_outcome_model_two_stage <- function(
         fitted.values = model$fitted.values,
         d_mu_d_eta = dlink(model$linear.predictor),
         influence = influences$influence,
-        x = influences$x
+        first_stage_influences = influences$first_stage_influences,
+        x = influences$x,
+        y = outcomes # Note that this is the surrogate predicted outcome object, not the observed outcome
     )
 }
 
 
-difference_of_potential_outcomes <- function(Po1, Po0) {
+potential_outcome_difference <- function(Po1, Po0) {
     treatement_effect <- Po1$mean - Po0$mean
     influence <- Po1$influence - Po0$influence
     N <- length(influence)
@@ -396,7 +401,10 @@ difference_of_potential_outcomes <- function(Po1, Po0) {
     out$std.err <- sqrt(est_var)
     out$Wald <- treatement_effect^2 / est_var
     out$PO.means <- c(Po1 = Po1$mean, Po0 = Po0$mean)
-    out$PO.std.err <- c(Po1 = Po1$std.err, Po0 = Po0$std.err)
+    out$PO.std.err <- c(
+        Po1 = sqrt(sum(Po1$influence^2)) / N,
+        Po0 = sqrt(sum(Po0$influence^2)) / N
+    )
 
     names(out$coef) <- names(out$std.err) <- names(out$Wald) <- "ATE"
     out
@@ -430,13 +438,12 @@ combine_regression_adjustment <- function(
         Po.mean <- sum(Po * wt)
         xbar <- (model$d_mu_d_eta * wt) %*% model$x
         influence <- (Po - Po.mean) * wt * N + tcrossprod(model$influence, xbar)
-        std.err <- sqrt(sum(influence^2)) / N
-        list(mean = Po.mean, std.err = std.err, influence = influence)
+        list(mean = Po.mean, influence = influence)
     }
 
     Po1 <- potential_outcomes(outcome1_model)
     Po0 <- potential_outcomes(outcome0_model)
-    difference_of_potential_outcomes(Po1, Po0)
+    potential_outcome_difference(Po1, Po0)
 }
 
 
@@ -466,6 +473,24 @@ combine_aipw <- function(
         wt <- as.vector(weights) / sum(weights)
     }
 
+    df_plt <- dplyr::tibble(
+        preds = c(density_ratio0_model$fitted.values, density_ratio1_model$fitted.values),
+        wt = c(density_ratio0_model$denominator_weight, density_ratio1_model$denominator_weight),
+        model = c(rep("Model 0", N), rep("Model 1", N))
+    ) |> dplyr::filter(wt > 0)
+
+    plt <- df_plt |> ggplot2::ggplot(ggplot2::aes(x = preds)) +
+        ggplot2::geom_histogram() +
+        ggplot2::facet_wrap(~model) +
+        ggplot2::labs(x = "Density Ratio Predictions", y = "Count") +
+        ggplot2::theme_minimal()
+
+    nobs = sum(wt > 0)
+    study_id = ifelse(nobs == 114, "CTN 67", "CTN 51")
+    save_path = paste0("oh_analyse/density_ratios-", study_id, ".pdf")
+    ggplot2::ggsave(save_path, plt, width = 6, height = 4)
+
+
     potential_outcomes <- function(model, density_ratio_model) {
         Po <- model$fitted.values
         Po.mean <- sum(Po * wt)
@@ -488,13 +513,80 @@ combine_aipw <- function(
             tcrossprod(model$influence, xbar) +
             tcrossprod(density_ratio_model$influence, xbar_dr)
 
-        std.err <- sqrt(sum(influence^2)) / N
-        list(mean = Po.mean, std.err = std.err, influence = influence)
+        list(mean = Po.mean, influence = influence)
     }
 
     Po1 <- potential_outcomes(outcome1_model, density_ratio1_model)
     Po0 <- potential_outcomes(outcome0_model, density_ratio0_model)
-    difference_of_potential_outcomes(Po1, Po0)
+    potential_outcome_difference(Po1, Po0)
+}
+
+
+#' @title Combine Method for Augmented Inverse Probability Weighted type estimators using surrogates
+#' @description This function combines results from two outcome models to estimate treatment effects.
+#' @param outcome0_model A fitted model for the control group.
+#' @param outcome1_model A fitted model for the treatment group.
+#' @param density_ratio0_model A fitted model for the covariate density ratio of control train vs estimation.
+#' @param density_ratio1_model A fitted model for the covariate density ratio of treated train vs estimation.
+#' @param weights Optional observation weights.
+#' @return A list containing estimated treatment effects and standard errors.
+#' @export
+combine_surrogate_aipw <- function(
+    outcome0_model,
+    outcome1_model,
+    density_ratio0_model,
+    density_ratio1_model,
+    weights = NULL
+) {
+    N <- NROW(outcome1_model$fitted.values) # N is the same for both models
+    if (!is.null(weights) && any(weights < 0)) {
+        stop("negative weights not allowed")
+    }
+    if (is.null(weights)) {
+        wt <- rep(1 / N, N)
+    } else {
+        wt <- as.vector(weights) / sum(weights)
+    }
+
+    potential_outcomes <- function(model, density_ratio_model) {
+        Po <- model$fitted.values
+        Po.mean <- sum(Po * wt)
+
+        # Correct estimate using debiasing correction
+        y_res <- model$y$fitted.values - model$fitted.values
+        dr <- density_ratio_model$fitted.values
+        wt_dr <- density_ratio_model$denominator_weight
+        wt_dr <- wt_dr / sum(wt_dr)
+        dr_part <- y_res * dr * wt_dr
+        correction <- sum(dr_part)
+        Po.mean <- Po.mean + correction
+
+        xbar <- (model$d_mu_d_eta * (wt - wt_dr * dr)) %*% model$x
+        xbar_dr <- (density_ratio_model$d_dr_d_eta * wt_dr * y_res) %*%
+            density_ratio_model$x
+
+        influence <- N *
+            ((Po - Po.mean) * wt + dr_part) +
+            tcrossprod(model$influence, xbar) +
+            tcrossprod(density_ratio_model$influence, xbar_dr)
+
+        # y here is the surrogate predicted outcome which also has model errors
+        # so we must correct for these as well
+        get_correction <- function(model_number) {
+            first_stage_if <- model$first_stage_influences[[model_number]]
+            active <- model$y$model_number == model_number
+            xbar <- (model$y$d_mu_d_eta * (wt_dr * dr * active)) %*% first_stage_if$x
+            tcrossprod(first_stage_if$influence, xbar)
+        }
+        corrections <- seq_along(model$first_stage_influences) |> lapply(get_correction)
+        influence <- Reduce(`+`, corrections, influence)
+
+        list(mean = Po.mean, influence = influence)
+    }
+
+    Po1 <- potential_outcomes(outcome1_model, density_ratio1_model)
+    Po0 <- potential_outcomes(outcome0_model, density_ratio0_model)
+    potential_outcome_difference(Po1, Po0)
 }
 
 # outcome.model is a model for Y~X
@@ -675,7 +767,8 @@ teffects <- function(
     ra_surrogate <- function(first_stage_indicator, second_stage_indicator) {
         # Two stage regression
         weights_t <- ifelse(first_stage_indicator, weights, 0)
-        weights_y <- ifelse(second_stage_indicator, weights, 0)
+        regression_weights0 <- ifelse(exposure & second_stage_indicator, 0, weights)
+        regression_weights1 <- ifelse(exposure & second_stage_indicator, weights, 0)
         model0 <- fit_outcome_model_two_stage(
             surrogate.formula,
             outcome.formula,
@@ -683,7 +776,7 @@ teffects <- function(
             data = data,
             indicator_columns = surrogate.indicator.cols,
             surrogate_weights = ifelse(exposure, 0, weights_t),
-            outcome_weights = ifelse(exposure, 0, weights_y)
+            outcome_weights = regression_weights0
         )
         model1 <- fit_outcome_model_two_stage(
             surrogate.formula,
@@ -692,12 +785,60 @@ teffects <- function(
             data = data,
             indicator_columns = surrogate.indicator.cols,
             surrogate_weights = ifelse(exposure, weights_t, 0),
-            outcome_weights = ifelse(exposure, weights_y, 0)
+            outcome_weights = regression_weights1
         )
         combine_regression_adjustment(
             model0,
             model1,
             weights = ifelse(sample.indicator, weights, 0)
+        )
+    }
+
+    aipw_partial_surrogate <- function(first_stage_indicator, second_stage_indicator) {
+        # Two stage regression
+        # Correct using density ratio from second stage regression
+        weights_t <- ifelse(first_stage_indicator, weights, 0)
+        sample_weights <- ifelse(sample.indicator, weights, 0)
+        first_stage_weights0 <- ifelse(exposure & first_stage_indicator, 0, weights_t)
+        first_stage_weights1 <- ifelse(exposure & first_stage_indicator, weights_t, 0)
+        second_stage_weights0 <- ifelse(exposure & second_stage_indicator, 0, weights)
+        second_stage_weights1 <- ifelse(exposure & second_stage_indicator, weights, 0)
+        model0 <- fit_outcome_model_two_stage(
+            surrogate.formula,
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            indicator_columns = surrogate.indicator.cols,
+            surrogate_weights = first_stage_weights0,
+            outcome_weights = second_stage_weights0
+        )
+        model1 <- fit_outcome_model_two_stage(
+            surrogate.formula,
+            outcome.formula,
+            family = Ofam,
+            data = data,
+            indicator_columns = surrogate.indicator.cols,
+            surrogate_weights = first_stage_weights1,
+            outcome_weights = second_stage_weights1
+        )
+        dr_model0 <- fit_dr_model(
+            exposure.formula,
+            data = data,
+            numerator_weights = sample_weights,
+            denominator_weights = second_stage_weights0
+        )
+        dr_model1 <- fit_dr_model(
+            exposure.formula,
+            data = data,
+            numerator_weights = sample_weights,
+            denominator_weights = second_stage_weights1
+        )
+        combine_surrogate_aipw(
+            model0,
+            model1,
+            dr_model0,
+            dr_model1,
+            weights = sample_weights
         )
     }
 
@@ -708,6 +849,16 @@ teffects <- function(
         )
     } else if (method == "RA-surrogate-unpooled") {
         output <- ra_surrogate(
+            first_stage_indicator = outcome.indicator, # & surrogate.indicator,
+            second_stage_indicator = sample.indicator & surrogate.indicator
+        )
+    } else if (method == "AIPW-surrogate-pooled") {
+        output <- aipw_partial_surrogate(
+            first_stage_indicator = outcome.indicator, # & surrogate.indicator,
+            second_stage_indicator = surrogate.indicator
+        )
+    } else if (method == "AIPW-surrogate-unpooled") {
+        output <- aipw_partial_surrogate(
             first_stage_indicator = outcome.indicator, # & surrogate.indicator,
             second_stage_indicator = sample.indicator & surrogate.indicator
         )
@@ -760,3 +911,25 @@ print.teffect <- function(x, ...) {
         has.Pvalue = TRUE
     )
 }
+
+# With coefs influence
+#    study                        method    estimate  std.error      ci_low    ci_high
+# 1 CTN 67        Surrogate with pooling  0.10243596 0.10331762 -0.10006285 0.30493478
+# 2 CTN 51        Surrogate with pooling -0.01216329 0.01886354 -0.04913516 0.02480857
+# 3 CTN 67    Surrogates without pooling  0.09903939 0.10629857 -0.10930197 0.30738076
+# 4 CTN 51    Surrogates without pooling -0.01391263 0.01887366 -0.05090431 0.02307906
+# 5 CTN 67 No surrogates (double-robust)  0.10009123 0.08574499 -0.06796587 0.26814832
+# 6 CTN 51 No surrogates (double-robust) -0.01362212 0.01861201 -0.05010098 0.02285675
+# 7 CTN 67                 No surrogates  0.10009123 0.08574499 -0.06796587 0.26814832
+# 8 CTN 51                 No surrogates -0.01488134 0.01891560 -0.05195523 0.02219255
+
+# Without coefs influence
+#    study                        method    estimate   std.error      ci_low       ci_high
+# 1 CTN 67        Surrogate with pooling  0.10243596 0.011923546  0.07906624  0.1258056847
+# 2 CTN 51        Surrogate with pooling -0.01216329 0.005944072 -0.02381346 -0.0005131274
+# 3 CTN 67    Surrogates without pooling  0.09903939 0.016380766  0.06693368  0.1311451065
+# 4 CTN 51    Surrogates without pooling -0.01391263 0.006102802 -0.02587390 -0.0019513546
+# 5 CTN 67 No surrogates (double-robust)  0.10009123 0.011729920  0.07710101  0.1230814464
+# 6 CTN 51 No surrogates (double-robust) -0.01362212 0.018039726 -0.04897933  0.0217350951
+# 7 CTN 67                 No surrogates  0.10009123 0.011729920  0.07710101  0.1230814464
+# 8 CTN 51                 No surrogates -0.01488134 0.006121941 -0.02688012 -0.0028825550
