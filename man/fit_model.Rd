@@ -29,6 +29,10 @@ fit_model(
 \item{dr_numerator_weights}{Optional numerator weights for the density ratio.}
 
 \item{model_method}{Character string: \code{"glm"} (default) or \code{"ranger"}.}
+
+\item{...}{Additional arguments passed to the fitting method (passed to
+\code{ranger::ranger} when \code{model_method = "ranger"}, ignored when
+\code{model_method = "glm"}).}
 }
 \value{
 A list containing outcome model results and optionally density ratio results.

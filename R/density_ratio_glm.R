@@ -15,6 +15,17 @@
 #'                            adjust the contribution of each observation in the denominator
 #'                            of the density ratio.
 #' @param data A data frame containing the variables specified in the formula.
+#' @param family Character string naming the loss used to fit the density ratio:
+#'   one of \code{"negative-binomial"} (default), \code{"kullback-leibler"},
+#'   \code{"itakura-saito"} or \code{"least-squares"}.
+#'   See \code{\link{density_ratio_family}}.
+#' @param link Character string naming the link between the linear predictor and
+#'   the density ratio. If \code{NULL} (default), the canonical link of
+#'   \code{family} is used. See \code{\link{density_ratio_family}}.
+#' @param normalize_weights Logical, default \code{TRUE}. If \code{TRUE}, the
+#'   numerator and denominator weights are each rescaled to have the same total
+#'   before fitting. If \code{FALSE}, the weights are used as provided.
+#' @param ... Additional arguments passed to \code{\link[stats]{glm}}.
 #'
 #' @return An object of class `density_ratio_glm`, which is a list containing the fitted
 #'         model and additional information. This object can be used for further analysis
@@ -38,7 +49,7 @@
 #' # Response predictions correspond to the density ratio estimates.
 #' predict(model, type = "response")
 #'
-#' @importFrom stats glm glm.fit
+#' @importFrom stats glm glm.fit na.pass predict terms weighted.mean
 #' @importFrom rlang current_env
 #' @export
 density_ratio_glm <- function(
@@ -149,6 +160,34 @@ predict.density_ratio_glm <- function(
 }
 
 
+#' Density Ratio Family
+#'
+#' Constructs the \code{\link[stats]{family}} object used by
+#' \code{\link{density_ratio_glm}}. The GLM is fitted to an augmented binary
+#' outcome with mean \eqn{p = r / (1 + r)}, where \eqn{r} is the density
+#' ratio, so the returned family describes \eqn{p} as a function of the linear
+#' predictor. The density ratio itself is available through the additional
+#' elements \code{density.linkinv} (density ratio as a function of the linear
+#' predictor) and \code{density.eta} (its derivative).
+#'
+#' @param family Character string naming the loss: one of
+#'   \code{"negative-binomial"} (default), \code{"kullback-leibler"},
+#'   \code{"itakura-saito"} or \code{"least-squares"}.
+#' @param link Character string naming the link between the linear predictor
+#'   and the density ratio: one of \code{"identity"}, \code{"log"},
+#'   \code{"inverse"}, \code{"bose"} or \code{"softplus"}. If \code{NULL}
+#'   (default), the canonical link of \code{family} is used: \code{"bose"} for
+#'   negative-binomial, \code{"log"} for kullback-leibler, \code{"inverse"} for
+#'   itakura-saito and \code{"identity"} for least-squares.
+#' @param sharpness Positive number controlling the sharpness of the
+#'   \code{"softplus"} link. Ignored by the other links.
+#'
+#' @return An object of class \code{family}.
+#'
+#' @examples
+#' fam <- density_ratio_family("kullback-leibler")
+#' fam$density.linkinv(0)
+#'
 #' @export
 density_ratio_family <- function(
     family = "negative-binomial",

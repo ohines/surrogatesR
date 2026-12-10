@@ -7,6 +7,9 @@
 #' @param weights Observation weights. Observations with zero weight are excluded from training.
 #' @param dr_formula Optional formula for the density ratio model (always GLM-based).
 #' @param dr_numerator_weights Optional numerator weights for the density ratio.
+#' @param equal_case_weights Logical, default \code{FALSE}. Passed to
+#'   \code{\link{fit_dr_ranger}} when a density ratio model is fitted.
+#' @param ... Additional arguments passed to \code{ranger::ranger}.
 #' @return A list with \code{outcome} and \code{dr} components.
 #' @export
 fit_ranger <- function(
@@ -139,6 +142,7 @@ fit_ranger <- function(
 #' @param surrogate_dr_formula Optional DR formula for stage 1.
 #' @param outcome_dr_formula Optional DR formula for stage 2.
 #' @param dr_numerator_weights Optional DR numerator weights.
+#' @param ... Additional arguments passed to \code{ranger::ranger}.
 #' @return A list with \code{outcome} and \code{dr} components.
 #' @export
 fit_ranger_two_stage <- function(
@@ -250,6 +254,7 @@ fit_ranger_two_stage <- function(
 #'   training observations get equal case weights (uniform sampling) and the
 #'   predicted odds are post-corrected by \code{sum(den)/sum(num)}. This avoids
 #'   ranger's bootstrap putting high-weight observations in every tree.
+#' @param ... Additional arguments passed to \code{ranger::ranger}.
 #' @return A list with density ratio fitted values and weights.
 #' @export
 fit_dr_ranger <- function(

@@ -35,6 +35,14 @@ fit_glm_two_stage(
 \item{outcome_weights}{Optional weights for the outcome model.}
 
 \item{propagate_outcomes}{A logical indicating whether to propogate observed outcomes from stage one into the fitted values.}
+
+\item{surrogate_dr_formula}{Optional DR formula for stage 1.}
+
+\item{outcome_dr_formula}{Optional DR formula for stage 2.}
+
+\item{dr_numerator_weights}{Optional DR numerator weights.}
+
+\item{...}{Ignored. Present so that all fitting methods share one interface.}
 }
 \value{
 A list containing fitted values, derivatives, and influence measures for the two-stage model.

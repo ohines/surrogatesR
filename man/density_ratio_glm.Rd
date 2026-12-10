@@ -20,6 +20,15 @@ density_ratio_glm(
 
 \item{data}{A data frame containing the variables specified in the formula.}
 
+\item{family}{Character string naming the loss used to fit the density ratio:
+one of \code{"negative-binomial"} (default), \code{"kullback-leibler"},
+\code{"itakura-saito"} or \code{"least-squares"}.
+See \code{\link{density_ratio_family}}.}
+
+\item{link}{Character string naming the link between the linear predictor and
+the density ratio. If \code{NULL} (default), the canonical link of
+\code{family} is used. See \code{\link{density_ratio_family}}.}
+
 \item{numerator_weights}{A numeric vector of weights for the numerator. These weights
 are used to adjust the contribution of each observation in the
 numerator of the density ratio.}
@@ -27,6 +36,12 @@ numerator of the density ratio.}
 \item{denominator_weights}{A numeric vector of weights for the denominator. These weights
 adjust the contribution of each observation in the denominator
 of the density ratio.}
+
+\item{normalize_weights}{Logical, default \code{TRUE}. If \code{TRUE}, the
+numerator and denominator weights are each rescaled to have the same total
+before fitting. If \code{FALSE}, the weights are used as provided.}
+
+\item{...}{Additional arguments passed to \code{\link[stats]{glm}}.}
 }
 \value{
 An object of class `density_ratio_glm`, which is a list containing the fitted

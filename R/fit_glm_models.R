@@ -94,6 +94,7 @@ influence_two_stage <- function(model, results, outcomes = NULL, data = NULL) {
 #' @param weights Observation weights for the outcome model (also the DR denominator).
 #' @param dr_formula Optional formula for the density ratio model.
 #' @param dr_numerator_weights Optional numerator weights for the density ratio.
+#' @param ... Ignored. Present so that all fitting methods share one interface.
 #' @return A list containing outcome model results and optionally density ratio results.
 #' @export
 fit_glm <- function(
@@ -148,6 +149,18 @@ fit_glm <- function(
     list(outcome = outcome, dr = dr)
 }
 
+#' @title Fit Density Ratio Model via GLM
+#' @description Fits a density ratio model with \code{\link{density_ratio_glm}}
+#' (negative-binomial loss, log link) and returns the fitted density ratios
+#' together with the quantities needed for influence function calculations.
+#' @param formula A formula specifying the covariates (response is ignored).
+#' @param data A data frame.
+#' @param numerator_weights Numerator weights for the density ratio.
+#' @param denominator_weights Denominator weights for the density ratio.
+#' @return A list with the fitted density ratios (\code{fitted.values}), their
+#' derivative with respect to the linear predictor (\code{d_dr_d_eta}), the
+#' influence function and design matrix of the fitted model (\code{influence},
+#' \code{x}), and the raw and normalized denominator weights.
 #' @export
 fit_dr_model <- function(
     formula,
@@ -195,6 +208,10 @@ fit_dr_model <- function(
 #' @param surrogate_weights Optional weights for the surrogate model.
 #' @param outcome_weights Optional weights for the outcome model.
 #' @param propagate_outcomes A logical indicating whether to propogate observed outcomes from stage one into the fitted values.
+#' @param surrogate_dr_formula Optional DR formula for stage 1.
+#' @param outcome_dr_formula Optional DR formula for stage 2.
+#' @param dr_numerator_weights Optional DR numerator weights.
+#' @param ... Ignored. Present so that all fitting methods share one interface.
 #' @return A list containing fitted values, derivatives, and influence measures for the two-stage model.
 #' @export
 fit_glm_two_stage <- function(

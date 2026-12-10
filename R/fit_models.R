@@ -7,6 +7,9 @@
 #' @param dr_formula Optional formula for the density ratio model.
 #' @param dr_numerator_weights Optional numerator weights for the density ratio.
 #' @param model_method Character string: \code{"glm"} (default) or \code{"ranger"}.
+#' @param ... Additional arguments passed to the fitting method (passed to
+#'   \code{ranger::ranger} when \code{model_method = "ranger"}, ignored when
+#'   \code{model_method = "glm"}).
 #' @return A list containing outcome model results and optionally density ratio results.
 #' @export
 fit_model <- function(
@@ -57,6 +60,9 @@ fit_model <- function(
 #' @param outcome_dr_formula Optional DR formula for stage 2.
 #' @param dr_numerator_weights Optional DR numerator weights.
 #' @param model_method Character string: \code{"glm"} (default) or \code{"ranger"}.
+#' @param ... Additional arguments passed to the fitting method (passed to
+#'   \code{ranger::ranger} when \code{model_method = "ranger"}, ignored when
+#'   \code{model_method = "glm"}).
 #' @return A list containing outcome model results and optionally density ratio results.
 #' @export
 fit_model_two_stage <- function(
@@ -119,6 +125,9 @@ fit_model_two_stage <- function(
 #' @param dr_formula Optional formula for the density ratio model.
 #' @param dr_numerator_weights Optional numerator weights for the density ratio.
 #' @param model_method Character string: \code{"glm"} (default) or \code{"ranger"}.
+#' @param ... Additional arguments passed to the fitting method (passed to
+#'   \code{ranger::ranger} when \code{model_method = "ranger"}, ignored when
+#'   \code{model_method = "glm"}).
 #' @return A list containing the fitted models and the patterns of indicators.
 #' @export
 augment_and_regress <- function(

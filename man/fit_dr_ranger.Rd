@@ -26,6 +26,8 @@ fit_dr_ranger(
 training observations get equal case weights (uniform sampling) and the
 predicted odds are post-corrected by \code{sum(den)/sum(num)}. This avoids
 ranger's bootstrap putting high-weight observations in every tree.}
+
+\item{...}{Additional arguments passed to \code{ranger::ranger}.}
 }
 \value{
 A list with density ratio fitted values and weights.

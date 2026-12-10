@@ -26,6 +26,8 @@ fit_glm(
 \item{dr_formula}{Optional formula for the density ratio model.}
 
 \item{dr_numerator_weights}{Optional numerator weights for the density ratio.}
+
+\item{...}{Ignored. Present so that all fitting methods share one interface.}
 }
 \value{
 A list containing outcome model results and optionally density ratio results.

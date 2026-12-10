@@ -27,6 +27,11 @@ fit_ranger(
 \item{dr_formula}{Optional formula for the density ratio model (always GLM-based).}
 
 \item{dr_numerator_weights}{Optional numerator weights for the density ratio.}
+
+\item{equal_case_weights}{Logical, default \code{FALSE}. Passed to
+\code{\link{fit_dr_ranger}} when a density ratio model is fitted.}
+
+\item{...}{Additional arguments passed to \code{ranger::ranger}.}
 }
 \value{
 A list with \code{outcome} and \code{dr} components.

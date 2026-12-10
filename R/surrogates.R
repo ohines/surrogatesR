@@ -391,12 +391,13 @@ teffects <- function(
             envir = parent.frame()
         )
     }
-    if (is.function(outcome.family)) {
-        Ofam <- outcome.family()
+    Ofam <- outcome.family
+    if (is.function(Ofam)) {
+        Ofam <- Ofam()
     }
     ofam <- Ofam$family
     if (is.null(ofam)) {
-        print(family)
+        print(Ofam)
         stop("'family' not recognized")
     }
 

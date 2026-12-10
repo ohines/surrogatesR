@@ -41,6 +41,8 @@ fit_ranger_two_stage(
 \item{outcome_dr_formula}{Optional DR formula for stage 2.}
 
 \item{dr_numerator_weights}{Optional DR numerator weights.}
+
+\item{...}{Additional arguments passed to \code{ranger::ranger}.}
 }
 \value{
 A list with \code{outcome} and \code{dr} components.
