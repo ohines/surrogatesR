@@ -8,6 +8,7 @@ teffects(
   exposure.formula,
   outcome.formula,
   surrogate.formula,
+  surrogate.dr.formula = NULL,
   data,
   weights,
   sample.indicator,
@@ -17,17 +18,35 @@ teffects(
   method = "RA-outcome",
   outcome.family = "gaussian",
   treatment.effect = "ATE",
+  use_delta_method = TRUE,
+  model_method = "glm",
   ...
 )
 }
 \arguments{
-\item{exposure.formula}{A formula for the exposure variable.}
+\item{exposure.formula}{A formula whose left-hand side is the (binary) exposure variable.
+For the AIPW methods, its right-hand side gives the covariates of the second-stage
+density ratio model (the covariate density ratio between the target sample and the
+regression sample).}
 
 \item{outcome.formula}{A formula for the outcome variable.}
 
 \item{surrogate.formula}{A formula for the surrogate variable (optional).}
 
-\item{data}{A data frame containing the variables specified in the formulas.}
+\item{surrogate.dr.formula}{Optional formula giving the covariates of the first-stage
+density ratio models used by the "AIPW-surrogate-*" methods; any left-hand side is ignored.
+For each surrogate pattern, the first-stage density ratio compares the joint distribution
+of the observed surrogates and covariates between the second-stage sample with that
+pattern and the first-stage regression sample, so it must include the surrogate columns.
+If \code{NULL} (default), the union of the right-hand-side terms of
+\code{exposure.formula} and \code{surrogate.formula} is used. Surrogates that are
+unobserved for a pattern are zeroed by the augmentation step and drop out of that
+pattern's fit automatically.}
+
+\item{data}{A data frame containing the variables specified in the formulas. The column
+names \code{weights___}, \code{augmented_outcome___}, \code{augmented_weights___},
+\code{dr_outcome___}, \code{predicted__outcome__}, \code{idx} and \code{model_number}
+are reserved for internal use and must not be present.}
 
 \item{weights}{Optional weights for the observations.}
 
@@ -38,19 +57,29 @@ These are required to have surrogates when surrogate variables are used.}
 
 \item{surrogate.indicator}{A logical vector indicating observations for which the surrogate is observed (optional).}
 
-\item{surrogate.indicator.cols}{A named list containg two elements: "column" and "indicator".
+\item{surrogate.indicator.cols}{A named list containing two elements: "column" and "indicator".
 These specify surrogate columns and their corresponding indicator columns in the data.}
 
-\item{method}{The method to use for estimation, either "RA-surrogate-pooled", "RA-surrogate-unpooled", or "RA-outcome".}
+\item{method}{The method to use for estimation: one of "RA-outcome", "AIPW-outcome",
+"RA-surrogate-pooled", "RA-surrogate-unpooled", "AIPW-surrogate-pooled" or
+"AIPW-surrogate-unpooled".}
 
 \item{outcome.family}{The family of the outcome variable, default is "gaussian".}
 
 \item{treatment.effect}{The type of treatment effect to estimate, default is "ATE".}
 
+\item{use_delta_method}{Logical. If TRUE (default), influence functions include delta method
+corrections for regression coefficient estimation error. If FALSE, only the sampling
+variability of the plug-in estimator is accounted for, which may underestimate variance.}
+
+\item{model_method}{Character string: \code{"glm"} (default) or \code{"ranger"}.}
+
 \item{...}{Additional arguments passed to the underlying functions.}
 }
 \value{
 An object of class "teffect" containing the estimated treatment effects and other relevant information.
+For the "AIPW-surrogate-*" methods, the element \code{surrogate.dr.formula} records the
+first-stage density ratio formula that was used.
 }
 \description{
 This function estimates treatment effects using optional surrogate variables.
