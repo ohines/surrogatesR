@@ -2,8 +2,3 @@
 .Rproj.user
 .lintr
 .Rhistory
-results/*
-!results/.gitkeep
-target/*
-!target/.gitkeep
-!target/column_descriptions.txt
