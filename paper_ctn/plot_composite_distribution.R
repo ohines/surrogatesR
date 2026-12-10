@@ -16,7 +16,7 @@ suppressPackageStartupMessages({
     library(ggplot2)
 })
 
-data_path <- "data/ctn/harmonized_51_67_01312025_factored.rds"
+data_path <- "paper_ctn/data/harmonized_51_67_01312025_factored.rds"
 out_dir <- "paper_ctn/results"
 binwidth <- 0.05
 

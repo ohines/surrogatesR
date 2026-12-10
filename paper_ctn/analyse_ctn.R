@@ -3,7 +3,6 @@
 # CTN analysis: study-specific ATEs (naltrexone vs. buprenorphine / TAU) in
 # CTN 51 and CTN 67, estimated with and without surrogates using GLM and
 # ranger backends. One script, configured by command-line options, covering
-# the settings that were previously spread over paper_ctn_old/*.R.
 #
 # Usage (from the repository root or from paper_ctn/):
 #
@@ -148,13 +147,13 @@ find_repo_root <- function() {
     for (d in candidates) {
         if (
             file.exists(file.path(d, "DESCRIPTION")) &&
-                dir.exists(file.path(d, "data", "ctn"))
+                dir.exists(file.path(d, "paper_ctn", "data"))
         ) {
             return(normalizePath(d))
         }
     }
     stop(
-        "Could not locate the surrogatesR repository root (DESCRIPTION and data/ctn)."
+        "Could not locate the surrogatesR repository root (DESCRIPTION and paper_ctn/data)."
     )
 }
 
@@ -367,8 +366,8 @@ exposure_covariates <- if (is.null(opts[["exposure_covariates"]])) {
 data_path <- if (is.null(opts[["data"]])) {
     file.path(
         repo_root,
+        "paper_ctn",
         "data",
-        "ctn",
         "harmonized_51_67_01312025_factored.rds"
     )
 } else {
