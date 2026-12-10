@@ -4,13 +4,13 @@
 # CTN 51 and CTN 67, estimated with and without surrogates using GLM and
 # ranger backends. One script, configured by command-line options, covering
 #
-# Usage (from the repository root or from paper_ctn/):
+# Usage (run from within paper_ctn/):
 #
-#   Rscript paper_ctn/analyse_ctn.R --problem=comp_score_1surr
-#   Rscript paper_ctn/analyse_ctn.R --problem=comp_score_several_surr --analyses=glm_delta,ranger
-#   Rscript paper_ctn/analyse_ctn.R --problem=relapse24_surr_relapse12 --analyses=glm_delta,glm_bootstrap --n_boot=200
-#   Rscript paper_ctn/analyse_ctn.R --problem=custom --outcome=composite_score --surrogates=initiation_relapse_wk24,pain_24
-#   Rscript paper_ctn/analyse_ctn.R --help
+#   Rscript analyse.R --problem=comp_score_1surr
+#   Rscript analyse.R --problem=comp_score_several_surr --analyses=glm_delta,ranger
+#   Rscript analyse.R --problem=relapse24_surr_relapse12 --analyses=glm_delta,glm_bootstrap --n_boot=200
+#   Rscript analyse.R --problem=custom --outcome=composite_score --surrogates=initiation_relapse_wk24,pain_24
+#   Rscript analyse.R --help
 #
 # Presets (--problem):
 #   comp_score_1surr          composite_score; surrogate initiation_relapse_wk24
@@ -59,7 +59,7 @@
 #   --n_boot=N                Bayesian bootstrap replicates [500]
 #   --seed=N                  random seed [42]
 #   --tag=TEXT                suffix for output file names
-#   --out_dir=DIR             output directory [paper_ctn/results]
+#   --out_dir=DIR             output directory [results]
 #   --data=PATH               .rds file to analyse instead of the harmonized CTN file; it must
 #                             hold the same columns (derived columns may be added)
 #   --help                    print this header and exit
@@ -111,53 +111,16 @@ as_flag <- function(x, default) {
     toupper(x) %in% c("TRUE", "T", "1", "YES")
 }
 
-script_path <- function() {
-    file_arg <- grep(
-        "^--file=",
-        commandArgs(trailingOnly = FALSE),
-        value = TRUE
-    )
-    if (length(file_arg) == 0) {
-        return(NA_character_)
-    }
-    normalizePath(sub("^--file=", "", file_arg[1]))
-}
-
 opts <- parse_args()
 
 if (!is.null(opts[["help"]])) {
-    header <- readLines(script_path())
+    header <- readLines("analyse.R")
     header <- header[seq_len(which(!grepl("^#", header))[1] - 1)]
     header <- sub("^# ?", "", header[!grepl("^#!", header)])
     header <- header[cumsum(nzchar(header)) > 0]
     cat(header, sep = "\n")
     quit(status = 0)
 }
-
-# ---------------------------------------------------------------------------
-# Locate the repository
-# ---------------------------------------------------------------------------
-
-find_repo_root <- function() {
-    candidates <- c(".", "..")
-    sp <- script_path()
-    if (!is.na(sp)) {
-        candidates <- c(dirname(dirname(sp)), candidates)
-    }
-    for (d in candidates) {
-        if (
-            file.exists(file.path(d, "DESCRIPTION")) &&
-                dir.exists(file.path(d, "paper_ctn", "data"))
-        ) {
-            return(normalizePath(d))
-        }
-    }
-    stop(
-        "Could not locate the surrogatesR repository root (DESCRIPTION and paper_ctn/data)."
-    )
-}
-
-repo_root <- find_repo_root()
 
 # ---------------------------------------------------------------------------
 # Problem presets
@@ -315,7 +278,7 @@ n_boot <- if (is.null(opts[["n_boot"]])) 500L else as.integer(opts[["n_boot"]])
 seed <- if (is.null(opts[["seed"]])) 42L else as.integer(opts[["seed"]])
 tag <- if (is.null(opts[["tag"]])) "" else paste0("_", opts[["tag"]])
 out_dir <- if (is.null(opts[["out_dir"]])) {
-    file.path(repo_root, "paper_ctn", "results")
+    "results"
 } else {
     opts[["out_dir"]]
 }
@@ -364,12 +327,7 @@ exposure_covariates <- if (is.null(opts[["exposure_covariates"]])) {
 }
 
 data_path <- if (is.null(opts[["data"]])) {
-    file.path(
-        repo_root,
-        "paper_ctn",
-        "data",
-        "harmonized_51_67_01312025_factored.rds"
-    )
+    "data/harmonized_51_67_01312025_factored.rds"
 } else {
     opts[["data"]]
 }

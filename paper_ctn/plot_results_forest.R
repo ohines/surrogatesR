@@ -1,22 +1,22 @@
 #!/usr/bin/env Rscript
-# Forest plots of the study ATE estimates produced by paper_ctn/analyse_ctn.R.
+# Forest plots of the study ATE estimates produced by analyse.R.
 #
-# Every results csv under paper_ctn/results (including experiments/) gets a
+# Every results csv under results/ (including experiments/) gets a
 # pdf with the same name next to it: one panel per analysis, one row per
 # study, one point with its 95% interval per estimator.
 #
-# Run from the repository root:
-#   Rscript paper_ctn/plot_results_forest.R
+# Run from within paper_ctn/:
+#   Rscript plot_results_forest.R
 
 suppressPackageStartupMessages({
     library(dplyr)
     library(ggplot2)
 })
 
-results_dir <- "paper_ctn/results"
+results_dir <- "results"
 plot_limit <- 10 # fits with |estimate| >= plot_limit are left off the plot
 
-# Display order of the labels written by analyse_ctn.R.
+# Display order of the labels written by analyse.R.
 study_levels <- c("CTN 67", "CTN 51")
 method_levels <- c(
     "Surrogate with pooling (one-step)",
@@ -45,7 +45,7 @@ required_columns <- c(
 )
 
 if (!dir.exists(results_dir)) {
-    stop("Cannot find ", results_dir, ". Run from the surrogatesR repository root.")
+    stop("Cannot find ", results_dir, ". Run from within paper_ctn/.")
 }
 
 forest_plot <- function(results) {
@@ -90,7 +90,7 @@ csv_paths <- list.files(
 for (csv_path in csv_paths) {
     results <- read.csv(csv_path)
     if (!all(required_columns %in% names(results))) {
-        next # not an analyse_ctn.R results table
+        next # not an analyse.R results table
     }
     if (anyDuplicated(results[c("study_label", "method_label", "analysis_label")])) {
         next # several runs combined in one table (e.g. experiments all_results.csv)

@@ -3,12 +3,12 @@
 # (week 0) and at week 24, from the harmonized CTN 51 / CTN 67 data.
 #
 # Only CTN 51 has the score at either time point, so the plots show CTN 51; the
-# counts for every study are printed. Two figures are written to paper_ctn/results:
+# counts for every study are printed. Two figures are written to results/:
 #   composite_score_histograms.pdf/.png          by time point and treatment arm
 #   composite_score_histograms_pooled.pdf/.png   by time point, arms pooled
 #
-# Run from the repository root:
-#   Rscript paper_ctn/plot_composite_distribution.R
+# Run from within paper_ctn/:
+#   Rscript plot_composite_distribution.R
 
 suppressPackageStartupMessages({
     library(dplyr)
@@ -16,15 +16,15 @@ suppressPackageStartupMessages({
     library(ggplot2)
 })
 
-data_path <- "paper_ctn/data/harmonized_51_67_01312025_factored.rds"
-out_dir <- "paper_ctn/results"
+data_path <- "data/harmonized_51_67_01312025_factored.rds"
+out_dir <- "results"
 binwidth <- 0.05
 
 if (!file.exists(data_path)) {
     stop(
         "Cannot find ",
         data_path,
-        ". Run from the surrogatesR repository root."
+        ". Run from within paper_ctn/."
     )
 }
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
